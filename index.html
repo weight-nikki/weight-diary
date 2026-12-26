@@ -10,7 +10,7 @@
 <title>体重日記</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icon.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   :root {
@@ -101,6 +101,7 @@
   .record-weight { font-size: 16px; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
   .record-memo { font-size: 14px; color: var(--sub); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
   mark { background: #ffe58a; color: inherit; padding: 0 1px; }
+  #records-more-btn { display: block; width: 100%; margin-top: 12px; }
   .data-section { border: 1px solid var(--line); padding: 14px; margin-bottom: 14px; }
   .data-section h2 { font-size: 15px; font-weight: 700; margin-bottom: 6px; }
   .data-section p { font-size: 13px; color: var(--sub); line-height: 1.6; margin-bottom: 10px; }
@@ -182,6 +183,7 @@
     <input id="search-input" type="search" placeholder="メモを全文検索">
     <div class="search-count" id="search-count"></div>
     <div class="record-list" id="record-list"></div>
+    <button type="button" class="btn sub" id="records-more-btn" style="display:none">もっと見る</button>
     <div class="empty-msg" id="records-empty" style="display:none">記録はまだありません。</div>
   </section>
 
@@ -416,6 +418,22 @@ function graphRecords() {
   var cutoffStr = toDateStr(cutoff);
   return recs.filter(function (r) { return r.date >= cutoffStr; });
 }
+function sampleForGraph(recs, maxPoints) {
+  if (recs.length <= maxPoints) return recs;
+  var keep = {};
+  var step = (recs.length - 1) / (maxPoints - 3);
+  for (var i = 0; i < maxPoints - 2; i++) keep[Math.round(i * step)] = true;
+  var minIdx = 0, maxIdx = 0;
+  recs.forEach(function (r, idx) {
+    if (r.weight < recs[minIdx].weight) minIdx = idx;
+    if (r.weight > recs[maxIdx].weight) maxIdx = idx;
+  });
+  keep[0] = true;
+  keep[recs.length - 1] = true;
+  keep[minIdx] = true;
+  keep[maxIdx] = true;
+  return recs.filter(function (r, idx) { return keep[idx]; });
+}
 function renderGraph() {
   var recs = graphRecords();
   var canvas = document.getElementById("graph-canvas");
@@ -426,13 +444,17 @@ function renderGraph() {
     ["stat-latest", "stat-change", "stat-min", "stat-max", "stat-goal"].forEach(function (id) { setStat(id, "—"); });
     return;
   }
-  var weights = recs.map(function (r) { return r.weight; });
+  var minWeight = Infinity, maxWeight = -Infinity;
+  recs.forEach(function (r) {
+    if (r.weight < minWeight) minWeight = r.weight;
+    if (r.weight > maxWeight) maxWeight = r.weight;
+  });
   var latest = recs[recs.length - 1];
   var change = Math.round((latest.weight - recs[0].weight) * 10) / 10;
   setStat("stat-latest", formatWeight(latest.weight) + " kg（" + latest.date + "）");
   setStat("stat-change", (change > 0 ? "+" : "") + change.toFixed(1) + " kg");
-  setStat("stat-min", formatWeight(Math.min.apply(null, weights)) + " kg");
-  setStat("stat-max", formatWeight(Math.max.apply(null, weights)) + " kg");
+  setStat("stat-min", formatWeight(minWeight) + " kg");
+  setStat("stat-max", formatWeight(maxWeight) + " kg");
   var rest = Math.round((latest.weight - state.goal) * 10) / 10;
   setStat("stat-goal", rest > 0 ? "あと " + rest.toFixed(1) + " kg" : "達成中");
 
@@ -445,8 +467,8 @@ function renderGraph() {
 
   var padL = 44, padR = 12, padT = 14, padB = 26;
   var plotW = cssW - padL - padR, plotH = cssH - padT - padB;
-  var minW = Math.min(Math.min.apply(null, weights), state.goal);
-  var maxW = Math.max(Math.max.apply(null, weights), state.goal);
+  var minW = Math.min(minWeight, state.goal);
+  var maxW = Math.max(maxWeight, state.goal);
   var margin = Math.max(1, (maxW - minW) * 0.15);
   minW = Math.floor(minW - margin); maxW = Math.ceil(maxW + margin);
   if (maxW - minW < 4) { maxW += 2; minW -= 2; }
@@ -472,15 +494,16 @@ function renderGraph() {
   ctx.fillStyle = "#111"; ctx.textAlign = "left";
   ctx.fillText("目標 " + formatWeight(state.goal), padL + 4, y(state.goal) - 8);
 
+  var plotRecs = sampleForGraph(recs, 500);
   ctx.strokeStyle = "#111"; ctx.lineWidth = 2;
   ctx.beginPath();
-  recs.forEach(function (r, i) {
+  plotRecs.forEach(function (r, i) {
     if (i === 0) ctx.moveTo(x(r.date), y(r.weight));
     else ctx.lineTo(x(r.date), y(r.weight));
   });
   ctx.stroke();
   ctx.fillStyle = "#111";
-  recs.forEach(function (r) {
+  plotRecs.forEach(function (r) {
     ctx.beginPath(); ctx.arc(x(r.date), y(r.weight), 3, 0, Math.PI * 2); ctx.fill();
   });
   ctx.fillStyle = "#666"; ctx.textBaseline = "top";
@@ -490,7 +513,25 @@ function renderGraph() {
 
 /* ---------- records & search ---------- */
 var searchInput = document.getElementById("search-input");
-searchInput.addEventListener("input", renderRecords);
+var recordsMoreBtn = document.getElementById("records-more-btn");
+var RECORDS_PAGE_SIZE = 100;
+var recordsFiltered = [];
+var recordsQuery = "";
+var recordsShown = 0;
+var searchTimer = null;
+searchInput.addEventListener("input", function () {
+  if (searchTimer) clearTimeout(searchTimer);
+  searchTimer = setTimeout(renderRecords, 150);
+});
+recordsMoreBtn.addEventListener("click", function () { appendRecordItems(); });
+document.getElementById("record-list").addEventListener("click", function (e) {
+  var item = e.target.closest(".record-item");
+  if (!item) return;
+  if (dirty) saveCurrent();
+  currentDate = item.getAttribute("data-date");
+  renderInput();
+  switchView("input");
+});
 function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, function (c) {
     return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
@@ -502,34 +543,44 @@ function highlight(text, query) {
   if (idx < 0) return escapeHtml(text);
   return escapeHtml(text.slice(0, idx)) + "<mark>" + escapeHtml(text.slice(idx, idx + query.length)) + "</mark>" + escapeHtml(text.slice(idx + query.length));
 }
-function renderRecords() {
-  var query = searchInput.value.trim();
-  var recs = sortedRecords().reverse();
-  var filtered = query
-    ? recs.filter(function (r) { return (r.memo || "").toLowerCase().indexOf(query.toLowerCase()) >= 0; })
-    : recs;
-  document.getElementById("search-count").textContent = query
-    ? "「" + query + "」の検索結果 " + filtered.length + " 件"
-    : "全 " + recs.length + " 件";
+function appendRecordItems() {
   var list = document.getElementById("record-list");
-  list.innerHTML = "";
-  document.getElementById("records-empty").style.display = filtered.length ? "none" : "";
-  filtered.forEach(function (r) {
+  var fragment = document.createDocumentFragment();
+  var end = Math.min(recordsShown + RECORDS_PAGE_SIZE, recordsFiltered.length);
+  for (var i = recordsShown; i < end; i++) {
+    var r = recordsFiltered[i];
     var item = document.createElement("div");
     item.className = "record-item";
+    item.setAttribute("data-date", r.date);
     var memoFirst = (r.memo || "").split("\n")[0];
     item.innerHTML =
       '<span class="record-date">' + escapeHtml(r.date) + "</span>" +
       '<span class="record-weight">' + (r.weight != null ? formatWeight(r.weight) + " kg" : "—") + "</span>" +
-      '<span class="record-memo">' + highlight(memoFirst, query) + "</span>";
-    item.addEventListener("click", function () {
-      if (dirty) saveCurrent();
-      currentDate = r.date;
-      renderInput();
-      switchView("input");
-    });
-    list.appendChild(item);
-  });
+      '<span class="record-memo">' + highlight(memoFirst, recordsQuery) + "</span>";
+    fragment.appendChild(item);
+  }
+  list.appendChild(fragment);
+  recordsShown = end;
+  var remaining = recordsFiltered.length - recordsShown;
+  recordsMoreBtn.style.display = remaining > 0 ? "" : "none";
+  if (remaining > 0) {
+    recordsMoreBtn.textContent = "もっと見る（残り " + remaining + " 件）";
+  }
+}
+function renderRecords() {
+  recordsQuery = searchInput.value.trim();
+  var recs = sortedRecords().reverse();
+  var queryLower = recordsQuery.toLowerCase();
+  recordsFiltered = recordsQuery
+    ? recs.filter(function (r) { return (r.memo || "").toLowerCase().indexOf(queryLower) >= 0; })
+    : recs;
+  document.getElementById("search-count").textContent = recordsQuery
+    ? "「" + recordsQuery + "」の検索結果 " + recordsFiltered.length + " 件"
+    : "全 " + recs.length + " 件";
+  document.getElementById("record-list").innerHTML = "";
+  document.getElementById("records-empty").style.display = recordsFiltered.length ? "none" : "";
+  recordsShown = 0;
+  appendRecordItems();
 }
 
 /* ---------- data ---------- */
@@ -636,12 +687,24 @@ importFile.addEventListener("change", function () {
       document.getElementById("import-result").textContent = "取り込める記録がありませんでした。";
       return;
     }
-    var dupCount = incoming.filter(function (r) { return getRecord(r.date); }).length;
+    var byDate = {};
+    state.records.forEach(function (r) { byDate[r.date] = r; });
+    var dupCount = 0;
+    incoming.forEach(function (r) { if (byDate[r.date]) dupCount++; });
     var msg = incoming.length + " 件を取り込みます。";
     if (dupCount) msg += "うち " + dupCount + " 件は同じ日付の既存記録を上書きします。";
     if (!confirm(msg + "\nよろしいですか？")) return;
-    incoming.forEach(function (r) { upsertRecord(r.date, r.weight, r.memo); });
-    if (goalFromFile != null) { state.goal = goalFromFile; persist(); }
+    incoming.forEach(function (r) {
+      var existing = byDate[r.date];
+      if (existing) { existing.weight = r.weight; existing.memo = r.memo; }
+      else {
+        var rec = { date: r.date, weight: r.weight, memo: r.memo };
+        state.records.push(rec);
+        byDate[r.date] = rec;
+      }
+    });
+    if (goalFromFile != null) state.goal = goalFromFile;
+    persist();
     renderGoal(); renderInput();
     document.getElementById("import-result").textContent = incoming.length + " 件を取り込みました。";
   };
