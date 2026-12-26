@@ -80,6 +80,7 @@
   }
   .period-tabs button:last-child { border-right: none; }
   .period-tabs button.active { background: var(--ink); color: #fff; font-weight: 700; }
+  #graph-range { font-size: 13px; color: var(--sub); margin-bottom: 6px; font-variant-numeric: tabular-nums; }
   #graph-canvas { width: 100%; height: 300px; border: 1px solid var(--line); display: block; }
   .stats { width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 15px; }
   .stats th, .stats td { border: 1px solid var(--line-light); padding: 9px 10px; text-align: left; }
@@ -168,6 +169,7 @@
       <button type="button" data-days="366">1年</button>
       <button type="button" data-days="0">全期間</button>
     </div>
+    <div id="graph-range"></div>
     <canvas id="graph-canvas"></canvas>
     <div class="empty-msg" id="graph-empty" style="display:none">この期間の記録はまだありません。</div>
     <table class="stats">
@@ -434,11 +436,41 @@ function sampleForGraph(recs, maxPoints) {
   keep[maxIdx] = true;
   return recs.filter(function (r, idx) { return keep[idx]; });
 }
+function graphTicks(t0, t1) {
+  var ticks = [];
+  var start = new Date(t0), end = new Date(t1);
+  var spanDays = (t1 - t0) / 86400000;
+  if (graphDays === 31 || (graphDays && spanDays <= 40)) {
+    for (var d = new Date(start); d <= end; d.setDate(d.getDate() + 7)) {
+      ticks.push({ t: d.getTime(), label: (d.getMonth() + 1) + "/" + d.getDate(), major: false, pri: 1 });
+    }
+    return ticks;
+  }
+  if (!graphDays || spanDays > 550) {
+    ticks.push({ t: t0, label: String(start.getFullYear()), major: true, pri: 0 });
+    for (var y = start.getFullYear() + 1; y <= end.getFullYear(); y++) {
+      ticks.push({ t: new Date(y, 0, 1).getTime(), label: String(y), major: true, pri: 2 });
+    }
+    return ticks;
+  }
+  var yearly = graphDays === 366 || spanDays > 200;
+  ticks.push({ t: t0, label: start.getFullYear() + "/" + (start.getMonth() + 1), major: start.getMonth() === 0, pri: start.getMonth() === 0 ? 2 : 0 });
+  var cur = new Date(start.getFullYear(), start.getMonth() + 1, 1);
+  while (cur <= end) {
+    var m = cur.getMonth() + 1;
+    var label = m === 1 ? cur.getFullYear() + "/1" : (yearly ? String(m) : m + "月");
+    ticks.push({ t: cur.getTime(), label: label, major: m === 1, pri: m === 1 ? 2 : 1 });
+    cur = new Date(cur.getFullYear(), cur.getMonth() + 1, 1);
+  }
+  return ticks;
+}
 function renderGraph() {
   var recs = graphRecords();
   var canvas = document.getElementById("graph-canvas");
+  var rangeEl = document.getElementById("graph-range");
   document.getElementById("graph-empty").style.display = recs.length ? "none" : "";
   canvas.style.display = recs.length ? "" : "none";
+  rangeEl.style.display = recs.length ? "" : "none";
   function setStat(id, text) { document.getElementById(id).textContent = text; }
   if (!recs.length) {
     ["stat-latest", "stat-change", "stat-min", "stat-max", "stat-goal"].forEach(function (id) { setStat(id, "—"); });
@@ -457,6 +489,11 @@ function renderGraph() {
   setStat("stat-max", formatWeight(maxWeight) + " kg");
   var rest = Math.round((latest.weight - state.goal) * 10) / 10;
   setStat("stat-goal", rest > 0 ? "あと " + rest.toFixed(1) + " kg" : "達成中");
+  function fmtRangeDate(s) {
+    var p = s.split("-");
+    return graphDays === 31 ? p.join(".") : p[0] + "." + p[1];
+  }
+  rangeEl.textContent = fmtRangeDate(recs[0].date) + " - " + fmtRangeDate(latest.date);
 
   var dpr = window.devicePixelRatio || 1;
   var cssW = canvas.clientWidth, cssH = canvas.clientHeight;
@@ -487,6 +524,36 @@ function renderGraph() {
     ctx.beginPath(); ctx.moveTo(padL, y(gw)); ctx.lineTo(padL + plotW, y(gw)); ctx.stroke();
     ctx.fillStyle = "#666"; ctx.fillText(String(gw), padL - 6, y(gw));
   }
+  /* X軸の目盛り・縦グリッド線・ラベル */
+  var spanDays = (t1 - t0) / 86400000;
+  ctx.font = (graphDays === 366 || !graphDays || spanDays > 200) ? "10px sans-serif" : "11px sans-serif";
+  var tickItems = graphTicks(t0, t1).map(function (tick) {
+    var tx = padL + (tick.t - t0) / (t1 - t0) * plotW;
+    var w = ctx.measureText(tick.label).width;
+    return { x: tx, label: tick.label, major: tick.major, pri: tick.pri, left: tx - w / 2, right: tx + w / 2 };
+  });
+  var keptItems = [];
+  tickItems.forEach(function (item) {
+    var conflicts = keptItems.filter(function (k) { return item.left < k.right + 2 && k.left < item.right + 2; });
+    if (!conflicts.length) { keptItems.push(item); return; }
+    if (conflicts.every(function (k) { return k.pri < item.pri; })) {
+      conflicts.forEach(function (k) { k.label = null; });
+      keptItems = keptItems.filter(function (k) { return k.label; });
+      keptItems.push(item);
+    } else {
+      item.label = null;
+    }
+  });
+  tickItems.forEach(function (item) {
+    ctx.strokeStyle = item.major ? "#c9c9c9" : "#e3e3e3"; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(item.x, padT); ctx.lineTo(item.x, padT + plotH); ctx.stroke();
+    if (item.label) {
+      ctx.fillStyle = "#666"; ctx.textAlign = "center"; ctx.textBaseline = "top";
+      ctx.fillText(item.label, item.x, padT + plotH + 6);
+    }
+  });
+  ctx.font = "11px sans-serif";
+
   ctx.strokeStyle = "#111"; ctx.lineWidth = 1;
   ctx.setLineDash([5, 4]);
   ctx.beginPath(); ctx.moveTo(padL, y(state.goal)); ctx.lineTo(padL + plotW, y(state.goal)); ctx.stroke();
@@ -495,20 +562,32 @@ function renderGraph() {
   ctx.fillText("目標 " + formatWeight(state.goal), padL + 4, y(state.goal) - 8);
 
   var plotRecs = sampleForGraph(recs, 500);
-  ctx.strokeStyle = "#111"; ctx.lineWidth = 2;
+  var dense = plotRecs.length > 200;
+  ctx.strokeStyle = "#111"; ctx.lineWidth = dense ? 1.5 : 2;
   ctx.beginPath();
   plotRecs.forEach(function (r, i) {
     if (i === 0) ctx.moveTo(x(r.date), y(r.weight));
     else ctx.lineTo(x(r.date), y(r.weight));
   });
   ctx.stroke();
-  ctx.fillStyle = "#111";
-  plotRecs.forEach(function (r) {
-    ctx.beginPath(); ctx.arc(x(r.date), y(r.weight), 3, 0, Math.PI * 2); ctx.fill();
-  });
-  ctx.fillStyle = "#666"; ctx.textBaseline = "top";
-  ctx.textAlign = "left"; ctx.fillText(recs[0].date.slice(5).replace("-", "/"), padL, padT + plotH + 6);
-  ctx.textAlign = "right"; ctx.fillText(recs[recs.length - 1].date.slice(5).replace("-", "/"), padL + plotW, padT + plotH + 6);
+  if (!dense) {
+    ctx.fillStyle = "#111";
+    plotRecs.forEach(function (r) {
+      ctx.beginPath(); ctx.arc(x(r.date), y(r.weight), 3, 0, Math.PI * 2); ctx.fill();
+    });
+  } else {
+    var minRec = recs[0], maxRec = recs[0];
+    recs.forEach(function (r) {
+      if (r.weight < minRec.weight) minRec = r;
+      if (r.weight > maxRec.weight) maxRec = r;
+    });
+    [minRec, maxRec, latest].forEach(function (r) {
+      ctx.fillStyle = "#fff";
+      ctx.beginPath(); ctx.arc(x(r.date), y(r.weight), 4.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#111";
+      ctx.beginPath(); ctx.arc(x(r.date), y(r.weight), 3, 0, Math.PI * 2); ctx.fill();
+    });
+  }
 }
 
 /* ---------- records & search ---------- */
