@@ -1,0 +1,1 @@
+{"background_color":"#ffffff","description":"体重とメモを記録する個人用アプリ。グラフ表示、メモ全文検索、CSV/JSONエクスポート・インポート対応。","display":"standalone","icons":[{"purpose":"any","sizes":"any","src":"icon.svg","type":"image/svg+xml"}],"lang":"ja","name":"体重日記","orientation":"portrait","scope":"./","short_name":"体重日記","start_url":"./index.html","theme_color":"#ffffff"}
