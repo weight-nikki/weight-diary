@@ -29,7 +29,6 @@
     display: flex; align-items: baseline; justify-content: space-between;
   }
   header h1 { font-size: 18px; font-weight: 700; letter-spacing: .05em; }
-  header .goal { font-size: 13px; color: var(--sub); }
   main { flex: 1; overflow-y: auto; padding: 14px; padding-bottom: 24px; }
   .view { display: none; }
   .view.active { display: block; }
@@ -58,7 +57,7 @@
   }
   .weight-unit { font-size: 18px; font-weight: 600; }
   .diff-line { font-size: 13px; color: var(--sub); margin-top: 6px; min-height: 18px; }
-  .save-row { display: flex; align-items: center; justify-content: space-between; margin: 16px 0 6px; }
+  .save-row { display: flex; flex-direction: column; align-items: center; gap: 4px; margin: 16px 0 6px; }
   .save-status { font-size: 13px; color: var(--sub); }
   button.btn {
     background: var(--ink); color: #fff; border: 1px solid var(--ink);
@@ -68,11 +67,10 @@
   button.btn.sub { background: var(--bg); color: var(--ink); }
   button.btn.danger { background: var(--bg); color: #b00020; border-color: #b00020; }
   #memo-input {
-    width: 100%; min-height: 160px; font-size: 16px; line-height: 1.6;
+    width: 100%; min-height: min(52vh, 520px); font-size: 16px; line-height: 1.6;
     border: 1px solid var(--line); border-radius: 0; padding: 10px;
     font-family: inherit; resize: vertical; background: var(--bg); color: var(--ink);
   }
-  .delete-row { margin-top: 18px; text-align: right; }
   .period-tabs { display: flex; border: 1px solid var(--line); margin-bottom: 12px; }
   .period-tabs button {
     flex: 1; background: var(--bg); border: none; border-right: 1px solid var(--line-light);
@@ -81,11 +79,7 @@
   .period-tabs button:last-child { border-right: none; }
   .period-tabs button.active { background: var(--ink); color: #fff; font-weight: 700; }
   #graph-range { font-size: 13px; color: var(--sub); margin-bottom: 6px; font-variant-numeric: tabular-nums; }
-  #graph-canvas { width: 100%; height: 300px; border: 1px solid var(--line); display: block; }
-  .stats { width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 15px; }
-  .stats th, .stats td { border: 1px solid var(--line-light); padding: 9px 10px; text-align: left; }
-  .stats th { background: var(--bg-sub); font-weight: 600; width: 45%; }
-  .stats td { font-variant-numeric: tabular-nums; }
+  #graph-canvas { width: 100%; height: 340px; touch-action: manipulation; border: 1px solid var(--line); display: block; }
   .empty-msg { color: var(--sub); font-size: 14px; padding: 24px 0; text-align: center; }
   #search-input {
     width: 100%; font-size: 16px; border: 1px solid var(--line); border-radius: 0;
@@ -107,12 +101,10 @@
   .data-section h2 { font-size: 15px; font-weight: 700; margin-bottom: 6px; }
   .data-section p { font-size: 13px; color: var(--sub); line-height: 1.6; margin-bottom: 10px; }
   .data-section .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
-  .goal-row { display: flex; align-items: center; gap: 8px; }
-  #goal-input {
-    width: 110px; font-size: 22px; font-weight: 700; text-align: right;
-    border: 1px solid var(--line); border-radius: 0; padding: 6px 10px;
-    font-variant-numeric: tabular-nums; background: var(--bg); color: var(--ink);
-  }
+  .graph-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  #landscape-btn { flex: none; padding: 7px 12px; font-size: 13px; }
+  #view-graph.graph-landscape { position: fixed; inset: 0; z-index: 50; background: var(--bg); padding: 14px; overflow-y: auto; }
+  #view-graph.graph-landscape #graph-canvas { height: calc(100vh - 150px); height: calc(100dvh - 150px); }
   nav.tab-bar {
     display: flex; border-top: 2px solid var(--ink); background: var(--bg);
     padding-bottom: env(safe-area-inset-bottom);
@@ -128,7 +120,6 @@
 <body>
 <header>
   <h1>体重日記</h1>
-  <div class="goal" id="header-goal">目標 60.0 kg</div>
 </header>
 
 <main>
@@ -151,34 +142,27 @@
     <div class="diff-line" id="diff-line"></div>
 
     <div class="save-row">
-      <span class="save-status" id="save-status"></span>
       <button type="button" class="btn" id="save-btn">保存</button>
+      <span class="save-status" id="save-status"></span>
     </div>
-    <label class="field-label" for="memo-input" style="margin-top:0">メモ（食べたもの・行った場所など）</label>
+    <label class="field-label" for="memo-input" style="margin-top:0">メモ</label>
     <textarea id="memo-input" placeholder="自由に書けます。あとから全文検索できます。"></textarea>
 
-    <div class="delete-row">
-      <button type="button" class="btn danger" id="delete-btn" style="display:none">この日の記録を削除</button>
-    </div>
   </section>
 
   <section class="view" id="view-graph">
     <div class="period-tabs" id="period-tabs">
-      <button type="button" data-days="31">1ヶ月</button>
-      <button type="button" data-days="92" class="active">3ヶ月</button>
-      <button type="button" data-days="366">1年</button>
-      <button type="button" data-days="0">全期間</button>
+      <button type="button" data-mode="day" class="active">日</button>
+      <button type="button" data-mode="week">週</button>
+      <button type="button" data-mode="month">月</button>
+      <button type="button" data-mode="all">全期間</button>
     </div>
-    <div id="graph-range"></div>
+    <div class="graph-head">
+      <div id="graph-range"></div>
+      <button type="button" class="btn sub" id="landscape-btn">横画面</button>
+    </div>
     <canvas id="graph-canvas"></canvas>
     <div class="empty-msg" id="graph-empty" style="display:none">この期間の記録はまだありません。</div>
-    <table class="stats">
-      <tr><th>最新</th><td id="stat-latest">—</td></tr>
-      <tr><th>期間内の変化</th><td id="stat-change">—</td></tr>
-      <tr><th>最小</th><td id="stat-min">—</td></tr>
-      <tr><th>最大</th><td id="stat-max">—</td></tr>
-      <tr><th>目標まで</th><td id="stat-goal">—</td></tr>
-    </table>
   </section>
 
   <section class="view" id="view-records">
@@ -190,15 +174,6 @@
   </section>
 
   <section class="view" id="view-data">
-    <div class="data-section">
-      <h2>目標体重</h2>
-      <div class="goal-row">
-        <input id="goal-input" type="text" inputmode="decimal" autocomplete="off">
-        <span class="weight-unit">kg</span>
-        <button type="button" class="btn sub" id="goal-save-btn">設定</button>
-      </div>
-    </div>
-
     <div class="data-section">
       <h2>エクスポート（バックアップ）</h2>
       <p>全記録をファイルに書き出します。月1回程度のバックアップをおすすめします。</p>
@@ -311,7 +286,6 @@ var weightInput = document.getElementById("weight-input");
 var memoInput = document.getElementById("memo-input");
 var saveStatus = document.getElementById("save-status");
 var saveBtn = document.getElementById("save-btn");
-var deleteBtn = document.getElementById("delete-btn");
 
 function renderInput() {
   document.getElementById("date-text").textContent = formatDateLabel(currentDate);
@@ -320,7 +294,6 @@ function renderInput() {
   var rec = getRecord(currentDate);
   weightInput.value = rec && rec.weight != null ? formatWeight(rec.weight) : "";
   memoInput.value = rec ? (rec.memo || "") : "";
-  deleteBtn.style.display = rec ? "" : "none";
   saveStatus.textContent = "";
   saveBtn.textContent = "保存";
   dirty = false;
@@ -339,8 +312,6 @@ function renderDiff() {
     var d = Math.round((w - prev.weight) * 10) / 10;
     parts.push("前回（" + prev.date.slice(5).replace("-", "/") + "）比 " + (d > 0 ? "+" : "") + d.toFixed(1) + " kg");
   }
-  var rest = Math.round((w - state.goal) * 10) / 10;
-  parts.push(rest > 0 ? "目標まであと " + rest.toFixed(1) + " kg" : "目標達成中");
   line.textContent = parts.join("　/　");
 }
 function scheduleSave() {
@@ -356,14 +327,12 @@ function saveCurrent() {
   var memo = memoInput.value;
   if (w == null && !memo.trim()) {
     if (getRecord(currentDate)) removeRecord(currentDate);
-    deleteBtn.style.display = "none";
     saveStatus.textContent = "";
     dirty = false;
     renderDiff();
     return;
   }
   upsertRecord(currentDate, w, memo);
-  deleteBtn.style.display = "";
   var now = new Date();
   var hh = now.getHours(), mm = now.getMinutes();
   saveStatus.textContent = "保存しました " + hh + ":" + (mm < 10 ? "0" : "") + mm;
@@ -380,11 +349,6 @@ weightInput.addEventListener("input", function () {
 });
 memoInput.addEventListener("input", scheduleSave);
 saveBtn.addEventListener("click", saveCurrent);
-deleteBtn.addEventListener("click", function () {
-  if (!confirm(currentDate + " の記録を削除しますか？")) return;
-  removeRecord(currentDate);
-  renderInput();
-});
 document.getElementById("prev-day").addEventListener("click", function () { moveDay(-1); });
 document.getElementById("next-day").addEventListener("click", function () { moveDay(1); });
 document.getElementById("date-picker").addEventListener("change", function (e) {
@@ -398,27 +362,97 @@ function moveDay(delta) {
   currentDate = toDateStr(d);
   renderInput();
 }
+/* 左右スワイプで前日・翌日へ（入力欄の上では無効） */
+(function () {
+  var startX = null, startY = null;
+  var view = document.getElementById("view-input");
+  view.addEventListener("touchstart", function (e) {
+    if (e.target.closest("textarea, input, button")) { startX = null; return; }
+    startX = e.changedTouches[0].clientX;
+    startY = e.changedTouches[0].clientY;
+  }, { passive: true });
+  view.addEventListener("touchend", function (e) {
+    if (startX == null) return;
+    var dx = e.changedTouches[0].clientX - startX;
+    var dy = e.changedTouches[0].clientY - startY;
+    startX = null;
+    if (Math.abs(dx) > 60 && Math.abs(dy) < 60) moveDay(dx < 0 ? 1 : -1);
+  }, { passive: true });
+})();
 window.addEventListener("beforeunload", function () { if (dirty) saveCurrent(); });
 document.addEventListener("visibilitychange", function () {
   if (document.visibilityState === "hidden" && dirty) saveCurrent();
 });
 
 /* ---------- graph ---------- */
-var graphDays = 92;
+var graphMode = "day";
+var graphPoints = [];
 document.getElementById("period-tabs").addEventListener("click", function (e) {
-  var btn = e.target.closest("button[data-days]");
+  var btn = e.target.closest("button[data-mode]");
   if (!btn) return;
-  graphDays = Number(btn.getAttribute("data-days"));
+  graphMode = btn.getAttribute("data-mode");
   this.querySelectorAll("button").forEach(function (b) { b.classList.toggle("active", b === btn); });
   renderGraph();
 });
-function graphRecords() {
+document.getElementById("landscape-btn").addEventListener("click", function () {
+  var view = document.getElementById("view-graph");
+  var on = view.classList.toggle("graph-landscape");
+  this.textContent = on ? "戻る" : "横画面";
+  if (on) {
+    if (view.requestFullscreen) view.requestFullscreen().catch(function () {});
+    if (screen.orientation && screen.orientation.lock) {
+      screen.orientation.lock("landscape").catch(function () {});
+    }
+  } else {
+    if (document.fullscreenElement) document.exitFullscreen().catch(function () {});
+    if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock();
+  }
+  setTimeout(renderGraph, 60);
+});
+document.addEventListener("fullscreenchange", function () {
+  if (document.getElementById("view-graph").classList.contains("active")) renderGraph();
+});
+function mondayOf(d) {
+  var x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  var dow = (x.getDay() + 6) % 7;
+  x.setDate(x.getDate() - dow);
+  return x;
+}
+function aggregate(recs, keyFn, labelFn) {
+  var groups = {}, order = [];
+  recs.forEach(function (r) {
+    var k = keyFn(r);
+    if (!groups[k]) { groups[k] = { date: r.date, sum: 0, n: 0, label: labelFn(r) }; order.push(k); }
+    groups[k].sum += r.weight; groups[k].n++;
+  });
+  return order.map(function (k) {
+    var g = groups[k];
+    return { date: g.date, weight: Math.round(g.sum / g.n * 100) / 100, label: g.label };
+  });
+}
+function graphData() {
   var recs = sortedRecords().filter(function (r) { return r.weight != null; });
-  if (!graphDays) return recs;
-  var cutoff = new Date();
-  cutoff.setDate(cutoff.getDate() - graphDays + 1);
-  var cutoffStr = toDateStr(cutoff);
-  return recs.filter(function (r) { return r.date >= cutoffStr; });
+  if (!recs.length) return [];
+  if (graphMode === "day") {
+    var cutoff = new Date(); cutoff.setDate(cutoff.getDate() - 29);
+    var cs = toDateStr(cutoff);
+    return recs.filter(function (r) { return r.date >= cs; })
+      .map(function (r) { return { date: r.date, weight: r.weight, label: r.date }; });
+  }
+  if (graphMode === "week") {
+    var weeks = aggregate(recs, function (r) { return toDateStr(mondayOf(parseDateStr(r.date))); },
+      function (r) {
+        var mon = mondayOf(parseDateStr(r.date));
+        var sun = new Date(mon); sun.setDate(sun.getDate() + 6);
+        return toDateStr(mon) + " 〜 " + toDateStr(sun) + " 平均";
+      });
+    weeks.forEach(function (w) { w.date = w.label.slice(0, 10); });
+    return weeks.slice(-20);
+  }
+  var months = aggregate(recs, function (r) { return r.date.slice(0, 7); },
+    function (r) { return r.date.slice(0, 4) + "年" + Number(r.date.slice(5, 7)) + "月 平均"; });
+  months.forEach(function (m) { m.date = m.date.slice(0, 7) + "-15"; });
+  return graphMode === "month" ? months.slice(-24) : months;
 }
 function sampleForGraph(recs, maxPoints) {
   if (recs.length <= maxPoints) return recs;
@@ -430,138 +464,75 @@ function sampleForGraph(recs, maxPoints) {
     if (r.weight < recs[minIdx].weight) minIdx = idx;
     if (r.weight > recs[maxIdx].weight) maxIdx = idx;
   });
-  keep[0] = true;
-  keep[recs.length - 1] = true;
-  keep[minIdx] = true;
-  keep[maxIdx] = true;
+  keep[0] = true; keep[recs.length - 1] = true; keep[minIdx] = true; keep[maxIdx] = true;
   return recs.filter(function (r, idx) { return keep[idx]; });
 }
-function graphTicks(t0, t1) {
-  var ticks = [];
-  var start = new Date(t0), end = new Date(t1);
-  var spanDays = (t1 - t0) / 86400000;
-  if (graphDays === 31 || (graphDays && spanDays <= 40)) {
-    for (var d = new Date(start); d <= end; d.setDate(d.getDate() + 7)) {
-      ticks.push({ t: d.getTime(), label: (d.getMonth() + 1) + "/" + d.getDate(), major: false, pri: 1 });
-    }
-    return ticks;
-  }
-  if (!graphDays || spanDays > 550) {
-    ticks.push({ t: t0, label: String(start.getFullYear()), major: true, pri: 0 });
-    for (var y = start.getFullYear() + 1; y <= end.getFullYear(); y++) {
-      ticks.push({ t: new Date(y, 0, 1).getTime(), label: String(y), major: true, pri: 2 });
-    }
-    return ticks;
-  }
-  var yearly = graphDays === 366 || spanDays > 200;
-  ticks.push({ t: t0, label: start.getFullYear() + "/" + (start.getMonth() + 1), major: start.getMonth() === 0, pri: start.getMonth() === 0 ? 2 : 0 });
-  var cur = new Date(start.getFullYear(), start.getMonth() + 1, 1);
-  while (cur <= end) {
-    var m = cur.getMonth() + 1;
-    var label = m === 1 ? cur.getFullYear() + "/1" : (yearly ? String(m) : m + "月");
-    ticks.push({ t: cur.getTime(), label: label, major: m === 1, pri: m === 1 ? 2 : 1 });
-    cur = new Date(cur.getFullYear(), cur.getMonth() + 1, 1);
-  }
-  return ticks;
+function tickLabel(dateStr) {
+  var d = parseDateStr(dateStr);
+  if (graphMode === "all") return String(d.getFullYear());
+  if (graphMode === "month") return d.getMonth() === 0 ? d.getFullYear() + "/1" : String(d.getMonth() + 1);
+  return (d.getMonth() + 1) + "/" + d.getDate();
 }
 function renderGraph() {
-  var recs = graphRecords();
+  var recs = graphData();
+  graphPoints = [];
   var canvas = document.getElementById("graph-canvas");
   var rangeEl = document.getElementById("graph-range");
   document.getElementById("graph-empty").style.display = recs.length ? "none" : "";
   canvas.style.display = recs.length ? "" : "none";
   rangeEl.style.display = recs.length ? "" : "none";
-  function setStat(id, text) { document.getElementById(id).textContent = text; }
-  if (!recs.length) {
-    ["stat-latest", "stat-change", "stat-min", "stat-max", "stat-goal"].forEach(function (id) { setStat(id, "—"); });
-    return;
-  }
-  var minWeight = Infinity, maxWeight = -Infinity;
-  recs.forEach(function (r) {
-    if (r.weight < minWeight) minWeight = r.weight;
-    if (r.weight > maxWeight) maxWeight = r.weight;
-  });
+  if (!recs.length) return;
   var latest = recs[recs.length - 1];
-  var change = Math.round((latest.weight - recs[0].weight) * 10) / 10;
-  setStat("stat-latest", formatWeight(latest.weight) + " kg（" + latest.date + "）");
-  setStat("stat-change", (change > 0 ? "+" : "") + change.toFixed(1) + " kg");
-  setStat("stat-min", formatWeight(minWeight) + " kg");
-  setStat("stat-max", formatWeight(maxWeight) + " kg");
-  var rest = Math.round((latest.weight - state.goal) * 10) / 10;
-  setStat("stat-goal", rest > 0 ? "あと " + rest.toFixed(1) + " kg" : "達成中");
-  function fmtRangeDate(s) {
-    var p = s.split("-");
-    return graphDays === 31 ? p.join(".") : p[0] + "." + p[1];
-  }
-  rangeEl.textContent = fmtRangeDate(recs[0].date) + " - " + fmtRangeDate(latest.date);
+  rangeEl.textContent = recs[0].date.replace(/-/g, ".") + " - " + latest.date.replace(/-/g, ".") +
+    "　最新 " + formatWeight(latest.weight) + " kg";
 
+  var minWeight = Infinity, maxWeight = -Infinity, minRec = recs[0], maxRec = recs[0];
+  recs.forEach(function (r) {
+    if (r.weight < minWeight) { minWeight = r.weight; minRec = r; }
+    if (r.weight > maxWeight) { maxWeight = r.weight; maxRec = r; }
+  });
   var dpr = window.devicePixelRatio || 1;
   var cssW = canvas.clientWidth, cssH = canvas.clientHeight;
+  if (!cssW || !cssH) return;
   canvas.width = cssW * dpr; canvas.height = cssH * dpr;
   var ctx = canvas.getContext("2d");
   ctx.scale(dpr, dpr);
   ctx.clearRect(0, 0, cssW, cssH);
 
-  var padL = 44, padR = 12, padT = 14, padB = 26;
+  var padL = 52, padR = 14, padT = 18, padB = 28;
   var plotW = cssW - padL - padR, plotH = cssH - padT - padB;
-  var minW = Math.min(minWeight, state.goal);
-  var maxW = Math.max(maxWeight, state.goal);
-  var margin = Math.max(1, (maxW - minW) * 0.15);
-  minW = Math.floor(minW - margin); maxW = Math.ceil(maxW + margin);
+  var margin = Math.max(1, (maxWeight - minWeight) * 0.15);
+  var minW = Math.floor((minWeight - margin) / 2) * 2;
+  var maxW = Math.ceil((maxWeight + margin) / 2) * 2;
   if (maxW - minW < 4) { maxW += 2; minW -= 2; }
 
   var t0 = parseDateStr(recs[0].date).getTime();
-  var t1 = parseDateStr(recs[recs.length - 1].date).getTime();
+  var t1 = parseDateStr(latest.date).getTime();
   if (t1 === t0) { t0 -= 86400000; t1 += 86400000; }
   function x(dateStr) { return padL + (parseDateStr(dateStr).getTime() - t0) / (t1 - t0) * plotW; }
   function y(w) { return padT + (maxW - w) / (maxW - minW) * plotH; }
 
   ctx.font = "11px sans-serif";
-  var step = (maxW - minW) > 20 ? 10 : (maxW - minW) > 10 ? 5 : 2;
+  var step = (maxW - minW) > 24 ? 10 : (maxW - minW) > 12 ? 4 : 2;
   ctx.textAlign = "right"; ctx.textBaseline = "middle";
   for (var gw = Math.ceil(minW / step) * step; gw <= maxW; gw += step) {
-    ctx.strokeStyle = "#e3e3e3"; ctx.lineWidth = 1;
+    ctx.strokeStyle = "#ddd"; ctx.lineWidth = 1; ctx.setLineDash([4, 4]);
     ctx.beginPath(); ctx.moveTo(padL, y(gw)); ctx.lineTo(padL + plotW, y(gw)); ctx.stroke();
-    ctx.fillStyle = "#666"; ctx.fillText(String(gw), padL - 6, y(gw));
+    ctx.setLineDash([]);
+    ctx.fillStyle = "#666"; ctx.fillText(gw.toFixed(1) + "kg", padL - 6, y(gw));
   }
-  /* X軸の目盛り・縦グリッド線・ラベル */
-  var spanDays = (t1 - t0) / 86400000;
-  ctx.font = (graphDays === 366 || !graphDays || spanDays > 200) ? "10px sans-serif" : "11px sans-serif";
-  var tickItems = graphTicks(t0, t1).map(function (tick) {
-    var tx = padL + (tick.t - t0) / (t1 - t0) * plotW;
-    var w = ctx.measureText(tick.label).width;
-    return { x: tx, label: tick.label, major: tick.major, pri: tick.pri, left: tx - w / 2, right: tx + w / 2 };
-  });
-  var keptItems = [];
-  tickItems.forEach(function (item) {
-    var conflicts = keptItems.filter(function (k) { return item.left < k.right + 2 && k.left < item.right + 2; });
-    if (!conflicts.length) { keptItems.push(item); return; }
-    if (conflicts.every(function (k) { return k.pri < item.pri; })) {
-      conflicts.forEach(function (k) { k.label = null; });
-      keptItems = keptItems.filter(function (k) { return k.label; });
-      keptItems.push(item);
-    } else {
-      item.label = null;
-    }
-  });
-  tickItems.forEach(function (item) {
-    ctx.strokeStyle = item.major ? "#c9c9c9" : "#e3e3e3"; ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.moveTo(item.x, padT); ctx.lineTo(item.x, padT + plotH); ctx.stroke();
-    if (item.label) {
-      ctx.fillStyle = "#666"; ctx.textAlign = "center"; ctx.textBaseline = "top";
-      ctx.fillText(item.label, item.x, padT + plotH + 6);
-    }
-  });
-  ctx.font = "11px sans-serif";
-
-  ctx.strokeStyle = "#111"; ctx.lineWidth = 1;
-  ctx.setLineDash([5, 4]);
-  ctx.beginPath(); ctx.moveTo(padL, y(state.goal)); ctx.lineTo(padL + plotW, y(state.goal)); ctx.stroke();
-  ctx.setLineDash([]);
-  ctx.fillStyle = "#111"; ctx.textAlign = "left";
-  ctx.fillText("目標 " + formatWeight(state.goal), padL + 4, y(state.goal) - 8);
-
+  /* X軸ラベル（重ならないよう間引く） */
   var plotRecs = sampleForGraph(recs, 500);
+  var maxLabels = Math.max(3, Math.floor(plotW / 56));
+  var labelStep = Math.ceil(plotRecs.length / maxLabels);
+  ctx.textAlign = "center"; ctx.textBaseline = "top"; ctx.fillStyle = "#666";
+  plotRecs.forEach(function (r, i) {
+    if (i % labelStep !== 0 && i !== plotRecs.length - 1) return;
+    ctx.strokeStyle = "#eee"; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(x(r.date), padT); ctx.lineTo(x(r.date), padT + plotH); ctx.stroke();
+    ctx.fillText(tickLabel(r.date), x(r.date), padT + plotH + 7);
+  });
+
   var dense = plotRecs.length > 200;
   ctx.strokeStyle = "#111"; ctx.lineWidth = dense ? 1.5 : 2;
   ctx.beginPath();
@@ -570,25 +541,38 @@ function renderGraph() {
     else ctx.lineTo(x(r.date), y(r.weight));
   });
   ctx.stroke();
-  if (!dense) {
+  ctx.fillStyle = "#111";
+  plotRecs.forEach(function (r) {
+    graphPoints.push({ px: x(r.date), py: y(r.weight), label: r.label, weight: r.weight });
+    if (!dense) { ctx.beginPath(); ctx.arc(x(r.date), y(r.weight), 3.5, 0, Math.PI * 2); ctx.fill(); }
+  });
+  /* MIN / MAX */
+  ctx.font = "bold 11px sans-serif"; ctx.textAlign = "center";
+  [[minRec, "MIN", 16], [maxRec, "MAX", -10]].forEach(function (pair) {
+    var r = pair[0];
+    ctx.fillStyle = "#fff";
+    ctx.beginPath(); ctx.arc(x(r.date), y(r.weight), 6, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "#111"; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.arc(x(r.date), y(r.weight), 6, 0, Math.PI * 2); ctx.stroke();
     ctx.fillStyle = "#111";
-    plotRecs.forEach(function (r) {
-      ctx.beginPath(); ctx.arc(x(r.date), y(r.weight), 3, 0, Math.PI * 2); ctx.fill();
-    });
-  } else {
-    var minRec = recs[0], maxRec = recs[0];
-    recs.forEach(function (r) {
-      if (r.weight < minRec.weight) minRec = r;
-      if (r.weight > maxRec.weight) maxRec = r;
-    });
-    [minRec, maxRec, latest].forEach(function (r) {
-      ctx.fillStyle = "#fff";
-      ctx.beginPath(); ctx.arc(x(r.date), y(r.weight), 4.5, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "#111";
-      ctx.beginPath(); ctx.arc(x(r.date), y(r.weight), 3, 0, Math.PI * 2); ctx.fill();
-    });
-  }
+    ctx.beginPath(); ctx.arc(x(r.date), y(r.weight), 3, 0, Math.PI * 2); ctx.fill();
+    ctx.fillText(pair[1], x(r.date), y(r.weight) + pair[2]);
+  });
 }
+document.getElementById("graph-canvas").addEventListener("click", function (e) {
+  if (!graphPoints.length) return;
+  var rect = this.getBoundingClientRect();
+  var cx = e.clientX - rect.left, cy = e.clientY - rect.top;
+  var best = null, bestDist = Infinity;
+  graphPoints.forEach(function (p) {
+    var d = (p.px - cx) * (p.px - cx) + (p.py - cy) * (p.py - cy);
+    if (d < bestDist) { bestDist = d; best = p; }
+  });
+  if (best) {
+    document.getElementById("graph-range").textContent =
+      best.label + "　" + (Math.round(best.weight * 100) / 100).toFixed(2).replace(/0$/, "") + " kg";
+  }
+});
 
 /* ---------- records & search ---------- */
 var searchInput = document.getElementById("search-input");
@@ -663,18 +647,6 @@ function renderRecords() {
 }
 
 /* ---------- data ---------- */
-var goalInput = document.getElementById("goal-input");
-function renderGoal() {
-  goalInput.value = formatWeight(state.goal);
-  document.getElementById("header-goal").textContent = "目標 " + formatWeight(state.goal) + " kg";
-}
-document.getElementById("goal-save-btn").addEventListener("click", function () {
-  var g = parseWeightInput(goalInput.value);
-  if (g == null) { alert("目標体重を入力してください。"); return; }
-  state.goal = Math.round(g * 10) / 10;
-  persist(); renderGoal(); renderDiff();
-  alert("目標体重を " + formatWeight(state.goal) + " kg に設定しました。");
-});
 
 function download(filename, content, type) {
   var blob = new Blob([content], { type: type });
@@ -784,7 +756,7 @@ importFile.addEventListener("change", function () {
     });
     if (goalFromFile != null) state.goal = goalFromFile;
     persist();
-    renderGoal(); renderInput();
+    renderInput();
     document.getElementById("import-result").textContent = incoming.length + " 件を取り込みました。";
   };
   reader.readAsText(file);
@@ -819,7 +791,6 @@ window.addEventListener("resize", function () {
 });
 
 /* ---------- init ---------- */
-renderGoal();
 renderInput();
 
 if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {
