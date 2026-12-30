@@ -48,7 +48,18 @@
     position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer;
   }
   label.field-label { display: block; font-size: 13px; font-weight: 600; color: var(--sub); margin: 14px 0 6px; }
-  .weight-row { display: flex; align-items: center; gap: 8px; }
+  .weight-row { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+  .row-label { flex: none; width: 52px; font-size: 16px; font-weight: 700; }
+  .memo-row { display: flex; align-items: flex-start; gap: 8px; }
+  .memo-row .row-label { padding-top: 12px; }
+  .memo-row textarea { flex: 1; min-width: 0; }
+  #swipe-wrap { overflow: hidden; margin: 0 -14px; }
+  #input-track { display: flex; width: 300%; transform: translateX(-33.3333%); will-change: transform; }
+  #input-track > * { flex: none; width: 33.3333%; padding: 0 14px; }
+  .swipe-side { color: var(--sub); }
+  .swipe-side .side-date { font-size: 17px; font-weight: 600; text-align: center; padding: 10px 0 18px; }
+  .swipe-side .side-weight { font-size: 40px; font-weight: 700; text-align: right; padding-right: 40px; }
+  .swipe-side .side-memo { white-space: pre-wrap; font-size: 16px; line-height: 1.6; margin-top: 70px; padding-left: 60px; }
   #weight-input {
     flex: 1; font-size: 40px; font-weight: 700; text-align: right;
     border: 2px solid var(--ink); border-radius: 0; padding: 8px 12px;
@@ -58,6 +69,7 @@
   .weight-unit { font-size: 18px; font-weight: 600; }
   .diff-line { font-size: 13px; color: var(--sub); margin-top: 6px; min-height: 18px; }
   .save-row { display: flex; flex-direction: column; align-items: center; gap: 4px; margin: 16px 0 6px; }
+  #save-btn { font-size: 22px; padding: 15px 33px; }
   .save-status { font-size: 13px; color: var(--sub); }
   button.btn {
     background: var(--ink); color: #fff; border: 1px solid var(--ink);
@@ -67,7 +79,7 @@
   button.btn.sub { background: var(--bg); color: var(--ink); }
   button.btn.danger { background: var(--bg); color: #b00020; border-color: #b00020; }
   #memo-input {
-    width: 100%; min-height: min(52vh, 520px); font-size: 16px; line-height: 1.6;
+    width: 100%; min-height: min(42vh, 420px); font-size: 16px; line-height: 1.6;
     border: 1px solid var(--line); border-radius: 0; padding: 10px;
     font-family: inherit; resize: vertical; background: var(--bg); color: var(--ink);
   }
@@ -79,7 +91,7 @@
   .period-tabs button:last-child { border-right: none; }
   .period-tabs button.active { background: var(--ink); color: #fff; font-weight: 700; }
   #graph-range { font-size: 13px; color: var(--sub); margin-bottom: 6px; font-variant-numeric: tabular-nums; }
-  #graph-canvas { width: 100%; height: 340px; touch-action: manipulation; border: 1px solid var(--line); display: block; }
+  #graph-canvas { width: 100%; height: min(62vh, 520px); touch-action: manipulation; border: 1px solid var(--line); display: block; }
   .empty-msg { color: var(--sub); font-size: 14px; padding: 24px 0; text-align: center; }
   #search-input {
     width: 100%; font-size: 16px; border: 1px solid var(--line); border-radius: 0;
@@ -101,10 +113,6 @@
   .data-section h2 { font-size: 15px; font-weight: 700; margin-bottom: 6px; }
   .data-section p { font-size: 13px; color: var(--sub); line-height: 1.6; margin-bottom: 10px; }
   .data-section .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
-  .graph-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-  #landscape-btn { flex: none; padding: 7px 12px; font-size: 13px; }
-  #view-graph.graph-landscape { position: fixed; inset: 0; z-index: 50; background: var(--bg); padding: 14px; overflow-y: auto; }
-  #view-graph.graph-landscape #graph-canvas { height: calc(100vh - 150px); height: calc(100dvh - 150px); }
   nav.tab-bar {
     display: flex; border-top: 2px solid var(--ink); background: var(--bg);
     padding-bottom: env(safe-area-inset-bottom);
@@ -124,6 +132,9 @@
 
 <main>
   <section class="view active" id="view-input">
+    <div id="swipe-wrap"><div id="input-track">
+      <div class="swipe-side" id="side-prev"></div>
+      <div class="swipe-main">
     <div class="date-nav">
       <button type="button" id="prev-day" aria-label="前の日">‹</button>
       <div class="date-label">
@@ -134,8 +145,8 @@
       <button type="button" id="next-day" aria-label="次の日">›</button>
     </div>
 
-    <label class="field-label" for="weight-input">体重</label>
     <div class="weight-row">
+      <label class="row-label" for="weight-input">体重</label>
       <input id="weight-input" type="text" inputmode="decimal" autocomplete="off" placeholder="75.1">
       <span class="weight-unit">kg</span>
     </div>
@@ -145,9 +156,14 @@
       <button type="button" class="btn" id="save-btn">保存</button>
       <span class="save-status" id="save-status"></span>
     </div>
-    <label class="field-label" for="memo-input" style="margin-top:0">メモ</label>
-    <textarea id="memo-input" placeholder="自由に書けます。あとから全文検索できます。"></textarea>
+    <div class="memo-row">
+      <label class="row-label" for="memo-input">メモ</label>
+      <textarea id="memo-input" placeholder="自由に書けます。あとから全文検索できます。"></textarea>
+    </div>
 
+      </div>
+      <div class="swipe-side" id="side-next"></div>
+    </div></div>
   </section>
 
   <section class="view" id="view-graph">
@@ -157,10 +173,7 @@
       <button type="button" data-mode="month">月</button>
       <button type="button" data-mode="all">全期間</button>
     </div>
-    <div class="graph-head">
-      <div id="graph-range"></div>
-      <button type="button" class="btn sub" id="landscape-btn">横画面</button>
-    </div>
+    <div id="graph-range"></div>
     <canvas id="graph-canvas"></canvas>
     <div class="empty-msg" id="graph-empty" style="display:none">この期間の記録はまだありません。</div>
   </section>
@@ -298,6 +311,21 @@ function renderInput() {
   saveBtn.textContent = "保存";
   dirty = false;
   renderDiff();
+  renderSides();
+}
+function sideHtml(dateStr) {
+  var rec = getRecord(dateStr);
+  var w = rec && rec.weight != null ? formatWeight(rec.weight) + " kg" : "—";
+  var memo = rec ? (rec.memo || "") : "";
+  return '<div class="side-date">' + formatDateLabel(dateStr) + '</div>' +
+    '<div class="side-weight">' + w + '</div>' +
+    '<div class="side-memo">' + escapeHtml(memo) + '</div>';
+}
+function renderSides() {
+  var prev = parseDateStr(currentDate); prev.setDate(prev.getDate() - 1);
+  var next = parseDateStr(currentDate); next.setDate(next.getDate() + 1);
+  document.getElementById("side-prev").innerHTML = sideHtml(toDateStr(prev));
+  document.getElementById("side-next").innerHTML = sideHtml(toDateStr(next));
 }
 function renderDiff() {
   var line = document.getElementById("diff-line");
@@ -362,21 +390,38 @@ function moveDay(delta) {
   currentDate = toDateStr(d);
   renderInput();
 }
-/* 左右スワイプで前日・翌日へ（入力欄の上では無効） */
+/* 左右スワイプで前日・翌日へ（ドラッグ中も画面が追従する） */
 (function () {
-  var startX = null, startY = null;
-  var view = document.getElementById("view-input");
-  view.addEventListener("touchstart", function (e) {
-    if (e.target.closest("textarea, input, button")) { startX = null; return; }
+  var track = document.getElementById("input-track");
+  var wrap = document.getElementById("swipe-wrap");
+  var startX = null, startY = null, dx = 0, dragging = false;
+  function setX(px) { track.style.transform = "translateX(calc(-33.3333% + " + px + "px))"; }
+  wrap.addEventListener("touchstart", function (e) {
     startX = e.changedTouches[0].clientX;
     startY = e.changedTouches[0].clientY;
+    dx = 0; dragging = false;
+    track.style.transition = "none";
   }, { passive: true });
-  view.addEventListener("touchend", function (e) {
+  wrap.addEventListener("touchmove", function (e) {
     if (startX == null) return;
-    var dx = e.changedTouches[0].clientX - startX;
-    var dy = e.changedTouches[0].clientY - startY;
+    var cx = e.changedTouches[0].clientX, cy = e.changedTouches[0].clientY;
+    if (!dragging && Math.abs(cx - startX) > 12 && Math.abs(cx - startX) > Math.abs(cy - startY)) dragging = true;
+    if (dragging) { dx = cx - startX; setX(dx); e.preventDefault(); }
+  }, { passive: false });
+  wrap.addEventListener("touchend", function () {
+    if (startX == null) return;
     startX = null;
-    if (Math.abs(dx) > 60 && Math.abs(dy) < 60) moveDay(dx < 0 ? 1 : -1);
+    track.style.transition = "transform .25s ease";
+    if (dragging && dx < -60) {
+      track.style.transform = "translateX(-66.6666%)";
+      setTimeout(function () { moveDay(1); track.style.transition = "none"; setX(0); }, 250);
+    } else if (dragging && dx > 60) {
+      track.style.transform = "translateX(0)";
+      setTimeout(function () { moveDay(-1); track.style.transition = "none"; setX(0); }, 250);
+    } else {
+      setX(0);
+    }
+    dragging = false; dx = 0;
   }, { passive: true });
 })();
 window.addEventListener("beforeunload", function () { if (dirty) saveCurrent(); });
@@ -393,24 +438,6 @@ document.getElementById("period-tabs").addEventListener("click", function (e) {
   graphMode = btn.getAttribute("data-mode");
   this.querySelectorAll("button").forEach(function (b) { b.classList.toggle("active", b === btn); });
   renderGraph();
-});
-document.getElementById("landscape-btn").addEventListener("click", function () {
-  var view = document.getElementById("view-graph");
-  var on = view.classList.toggle("graph-landscape");
-  this.textContent = on ? "戻る" : "横画面";
-  if (on) {
-    if (view.requestFullscreen) view.requestFullscreen().catch(function () {});
-    if (screen.orientation && screen.orientation.lock) {
-      screen.orientation.lock("landscape").catch(function () {});
-    }
-  } else {
-    if (document.fullscreenElement) document.exitFullscreen().catch(function () {});
-    if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock();
-  }
-  setTimeout(renderGraph, 60);
-});
-document.addEventListener("fullscreenchange", function () {
-  if (document.getElementById("view-graph").classList.contains("active")) renderGraph();
 });
 function mondayOf(d) {
   var x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
@@ -777,7 +804,13 @@ function switchView(name) {
   document.querySelectorAll("#tab-bar button").forEach(function (b) {
     b.classList.toggle("active", b.getAttribute("data-view") === name);
   });
-  if (name === "graph") renderGraph();
+  if (name === "graph") {
+    graphMode = "day";
+    document.querySelectorAll("#period-tabs button").forEach(function (b) {
+      b.classList.toggle("active", b.getAttribute("data-mode") === "day");
+    });
+    renderGraph();
+  }
   if (name === "records") renderRecords();
 }
 document.getElementById("tab-bar").addEventListener("click", function (e) {
