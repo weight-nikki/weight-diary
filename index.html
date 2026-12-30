@@ -53,10 +53,10 @@
   .weight-row { display: flex; align-items: center; gap: 8px; background: var(--bg-sub); border-bottom: 1px solid var(--line); padding: 18px 16px; cursor: pointer; min-height: 92px; }
   .row-label { flex: none; width: 76px; font-size: 19px; font-weight: 700; }
   .memo-row { display: flex; align-items: center; gap: 8px; background: var(--bg-sub); border-bottom: 1px solid var(--line); padding: 18px 16px; min-height: 92px; cursor: pointer; }
-  #memo-preview { flex: 1; width: 100%; min-width: 0; font-size: 17px; line-height: 1.5; white-space: pre-wrap; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
+  #memo-preview { flex: 1; width: 100%; min-width: 0; font-size: 17px; line-height: 1.5; white-space: pre-wrap; }
   #memo-editor { display: none; background: var(--surface); border-bottom: 1px solid var(--line); padding: 14px 16px 18px; }
   #memo-editor.open { display: block; }
-  #memo-editor textarea { width: 100%; border: 1px solid var(--line); background: #fff; min-height: min(26vh, 220px); }
+  #memo-input { width: 100%; border: 1px solid var(--line); background: #fff; min-height: min(26vh, 220px); padding: 12px; font-size: 17px; line-height: 1.6; white-space: pre-wrap; outline: none; }
   .photo-add-row { display: flex; justify-content: center; padding: 22px 0 6px; }
   #photo-btn { border-radius: 50%; width: 56px; height: 56px; font-size: 26px; background: var(--bg-sub); border: 1px solid var(--line-light); color: var(--sub); }
   .memo-row .row-label { padding-top: 12px; }
@@ -86,11 +86,6 @@
   button.btn:active { opacity: .75; }
   button.btn.sub { background: var(--bg); color: var(--ink); }
   button.btn.danger { background: var(--bg); color: #b00020; border-color: #b00020; }
-  #memo-input {
-    width: 100%; min-height: min(26vh, 220px); font-size: 16px; line-height: 1.6;
-    border: none; border-radius: 0; padding: 10px; outline: none;
-    font-family: inherit; resize: vertical; background: var(--surface); color: var(--ink);
-  }
   .period-tabs { display: flex; border: 1px solid var(--line); margin-bottom: 12px; }
   .period-tabs button {
     flex: 1; background: var(--bg); border: none; border-right: 1px solid var(--line-light);
@@ -175,7 +170,7 @@
       <button type="button" class="btn" id="save-btn" style="display:none">保存</button>
     </div>
     <div id="memo-editor">
-      <textarea id="memo-input"></textarea>
+      <div id="memo-input" contenteditable="true" role="textbox" aria-multiline="true"></div>
       <div class="save-status" id="save-status"></div>
     </div>
     <div class="photo-add-row">
@@ -324,6 +319,8 @@ var dirty = false;
 
 var weightInput = document.getElementById("weight-input");
 var memoInput = document.getElementById("memo-input");
+function getMemo() { return memoInput.innerText.replace(/\n$/, ""); }
+function setMemo(v) { memoInput.textContent = v || ""; }
 var saveStatus = document.getElementById("save-status");
 var saveBtn = document.getElementById("save-btn");
 
@@ -333,7 +330,7 @@ function renderInput() {
   document.getElementById("date-picker").value = currentDate;
   var rec = getRecord(currentDate);
   weightInput.value = rec && rec.weight != null ? formatWeight(rec.weight) : "";
-  memoInput.value = rec ? (rec.memo || "") : "";
+  setMemo(rec ? (rec.memo || "") : "");
   document.getElementById("memo-preview").textContent = rec ? (rec.memo || "") : "";
   document.getElementById("memo-editor").classList.remove("open");
   document.getElementById("memo-row").classList.remove("editing");
@@ -385,7 +382,7 @@ function scheduleSave() {
 function saveCurrent() {
   if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; }
   var w = parseWeightInput(weightInput.value);
-  var memo = memoInput.value;
+  var memo = getMemo();
   if (w == null && !memo.trim()) {
     if (getRecord(currentDate)) removeRecord(currentDate);
     saveStatus.textContent = "";
@@ -420,10 +417,11 @@ weightInput.addEventListener("input", function () {
   scheduleSave();
 });
 memoInput.addEventListener("input", function () {
-  document.getElementById("memo-preview").textContent = memoInput.value;
+  document.getElementById("memo-preview").textContent = getMemo();
   scheduleSave();
 });
-saveBtn.addEventListener("click", function () {
+saveBtn.addEventListener("click", function (e) {
+  e.stopPropagation();
   saveCurrent();
   document.getElementById("memo-editor").classList.remove("open");
   document.getElementById("memo-row").classList.remove("editing");
