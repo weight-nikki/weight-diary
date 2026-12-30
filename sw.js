@@ -1,6 +1,6 @@
 "use strict";
 
-var CACHE_NAME = "weight-diary-v7";
+var CACHE_NAME = "weight-diary-v8";
 var ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg"];
 
 self.addEventListener("install", function (event) {
