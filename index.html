@@ -30,15 +30,16 @@
   }
   header h1 { font-size: 18px; font-weight: 700; letter-spacing: .05em; }
   main { flex: 1; overflow-y: auto; padding: 14px; padding-bottom: 24px; }
+  #view-input { margin: -14px -14px 0; }
   .view { display: none; }
   .view.active { display: block; }
-  .date-nav { display: flex; align-items: stretch; border: 1px solid var(--line); background: var(--surface); }
+  .date-nav { display: flex; align-items: stretch; border-bottom: 1px solid var(--line); background: var(--bg); }
   .date-nav button {
     background: var(--bg); border: none; font-size: 18px; padding: 10px 16px; cursor: pointer; color: var(--ink);
   }
   .date-nav button:active { background: var(--bg-sub); }
   .date-nav .date-label {
-    flex: 1; text-align: center; font-size: 17px; font-weight: 600;
+    flex: 1; text-align: center; font-size: 30px; font-weight: 400; letter-spacing: .04em; padding: 12px 0;
     display: flex; align-items: center; justify-content: center; gap: 8px;
     border-left: 1px solid var(--line-light); border-right: 1px solid var(--line-light);
     position: relative;
@@ -48,27 +49,33 @@
     position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer;
   }
   label.field-label { display: block; font-size: 13px; font-weight: 600; color: var(--sub); margin: 14px 0 6px; }
-  .weight-row { display: flex; align-items: center; gap: 8px; background: var(--surface); border: 1px solid var(--line); border-top: none; padding: 10px 12px; cursor: pointer; }
-  .row-label { flex: none; width: 52px; font-size: 16px; font-weight: 700; }
-  .memo-row { display: flex; align-items: flex-start; gap: 8px; background: var(--surface); border: 1px solid var(--line); border-top: none; padding: 10px 12px; }
+  .weight-row { display: flex; align-items: center; gap: 8px; background: var(--surface); border-bottom: 1px solid var(--line); padding: 18px 16px; cursor: pointer; min-height: 92px; }
+  .row-label { flex: none; width: 76px; font-size: 19px; font-weight: 700; }
+  .memo-row { display: flex; align-items: center; gap: 8px; background: var(--surface); border-bottom: 1px solid var(--line); padding: 18px 16px; min-height: 92px; cursor: pointer; }
+  #memo-preview { flex: 1; min-width: 0; font-size: 17px; line-height: 1.5; white-space: pre-wrap; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
+  #memo-editor { display: none; background: var(--surface); border-bottom: 1px solid var(--line); padding: 14px 16px 18px; }
+  #memo-editor.open { display: block; }
+  #memo-editor textarea { width: 100%; border: 1px solid var(--line); background: #f7f7f4; }
+  .photo-add-row { display: flex; justify-content: center; padding: 22px 0 6px; }
+  #photo-btn { border-radius: 50%; width: 56px; height: 56px; font-size: 26px; background: var(--bg-sub); border: 1px solid var(--line-light); color: var(--sub); }
   .memo-row .row-label { padding-top: 12px; }
   .memo-row textarea { flex: 1; min-width: 0; }
-  #swipe-wrap { overflow: hidden; margin: 0 -14px; }
+  #swipe-wrap { overflow: hidden; }
   #input-track { display: flex; width: 300%; transform: translateX(-33.3333%); will-change: transform; }
-  #input-track > * { flex: none; width: 33.3333%; padding: 0 14px; }
+  #input-track > * { flex: none; width: 33.3333%; }
   .swipe-side { color: var(--sub); }
-  .swipe-side .side-date { font-size: 17px; font-weight: 600; text-align: center; padding: 10px 0 18px; }
-  .swipe-side .side-weight { font-size: 40px; font-weight: 700; text-align: right; padding-right: 40px; }
-  .swipe-side .side-memo { white-space: pre-wrap; font-size: 16px; line-height: 1.6; margin-top: 70px; padding-left: 60px; }
+  .swipe-side .side-date { font-size: 30px; text-align: center; padding: 12px 0; border-bottom: 1px solid var(--line); background: var(--bg); }
+  .swipe-side .side-weight { font-size: 36px; text-align: center; padding: 26px 16px 26px 92px; background: var(--surface); border-bottom: 1px solid var(--line); min-height: 92px; }
+  .swipe-side .side-memo { white-space: pre-wrap; font-size: 17px; line-height: 1.5; padding: 18px 16px 18px 100px; background: var(--surface); border-bottom: 1px solid var(--line); min-height: 92px; }
   #weight-input {
-    flex: 1; font-size: 40px; font-weight: 700; text-align: right;
+    flex: 1; font-size: 36px; font-weight: 400; text-align: center; background: transparent;
     border: none; border-radius: 0; padding: 4px 8px; outline: none;
     font-variant-numeric: tabular-nums; background: var(--surface); color: var(--ink);
     min-width: 0;
   }
   .weight-unit { font-size: 18px; font-weight: 600; }
-  .diff-line { font-size: 13px; color: var(--sub); margin-top: 6px; min-height: 18px; }
-  .save-row { display: flex; flex-direction: column; align-items: center; gap: 4px; margin: 16px 0 6px 72px; }
+  .diff-line { font-size: 13px; color: var(--sub); padding: 6px 16px 0; min-height: 18px; }
+  .save-row { display: flex; flex-direction: column; align-items: center; gap: 4px; margin: 0 0 14px; }
   #save-btn { font-size: 22px; padding: 15px 33px; }
   .save-status { font-size: 13px; color: var(--sub); }
   button.btn {
@@ -114,7 +121,7 @@
   .data-section p { font-size: 13px; color: var(--sub); line-height: 1.6; margin-bottom: 10px; }
   .data-section .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
   #photo-btn { flex: none; background: none; border: 1px solid var(--line); width: 44px; height: 44px; font-size: 20px; cursor: pointer; color: var(--ink); }
-  #photo-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  #photo-list { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 16px 0; }
   .photo-thumb { position: relative; width: 31%; }
   .photo-thumb img { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; border: 1px solid var(--line); }
   .photo-del { position: absolute; top: 2px; right: 2px; width: 26px; height: 26px; border: none; background: rgba(0,0,0,.55); color: #fff; font-size: 15px; cursor: pointer; }
@@ -160,14 +167,19 @@
     </div>
     <div class="diff-line" id="diff-line"></div>
 
-    <div class="save-row">
-      <button type="button" class="btn" id="save-btn">保存</button>
-      <span class="save-status" id="save-status"></span>
+    <div class="memo-row" id="memo-row">
+      <span class="row-label">メモ</span>
+      <div id="memo-preview"></div>
     </div>
-    <div class="memo-row">
-      <label class="row-label" for="memo-input">メモ</label>
+    <div id="memo-editor">
+      <div class="save-row">
+        <button type="button" class="btn" id="save-btn">保存</button>
+        <span class="save-status" id="save-status"></span>
+      </div>
       <textarea id="memo-input"></textarea>
-      <button type="button" id="photo-btn" aria-label="写真を追加">📷</button>
+    </div>
+    <div class="photo-add-row">
+      <button type="button" id="photo-btn" aria-label="写真を追加">＋</button>
       <input type="file" id="photo-file" accept="image/*" multiple style="display:none">
     </div>
     <div id="photo-list"></div>
@@ -286,9 +298,10 @@ function parseDateStr(s) {
 }
 function todayStr() { return toDateStr(new Date()); }
 var WEEKDAYS = ["日", "月", "火", "水", "木", "金", "土"];
+var WEEKDAYS_EN = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
 function formatDateLabel(s) {
   var d = parseDateStr(s);
-  return d.getFullYear() + "年" + (d.getMonth() + 1) + "月" + d.getDate() + "日（" + WEEKDAYS[d.getDay()] + "）";
+  return d.getFullYear() + "　" + (d.getMonth() + 1) + "." + d.getDate() + "　" + WEEKDAYS_EN[d.getDay()];
 }
 
 /* ---------- weight input conversion ---------- */
@@ -319,6 +332,8 @@ function renderInput() {
   var rec = getRecord(currentDate);
   weightInput.value = rec && rec.weight != null ? formatWeight(rec.weight) : "";
   memoInput.value = rec ? (rec.memo || "") : "";
+  document.getElementById("memo-preview").textContent = rec ? (rec.memo || "") : "";
+  document.getElementById("memo-editor").classList.remove("open");
   saveStatus.textContent = "";
   saveBtn.textContent = "保存";
   dirty = false;
@@ -383,8 +398,9 @@ function saveCurrent() {
 }
 
 document.querySelector(".weight-row").addEventListener("click", function () { weightInput.focus(); });
-document.querySelector(".memo-row").addEventListener("click", function (e) {
-  if (e.target.id !== "photo-btn") memoInput.focus();
+document.getElementById("memo-row").addEventListener("click", function () {
+  document.getElementById("memo-editor").classList.add("open");
+  memoInput.focus();
 });
 weightInput.addEventListener("input", function () {
   var v = weightInput.value;
@@ -392,8 +408,14 @@ weightInput.addEventListener("input", function () {
   renderDiff();
   scheduleSave();
 });
-memoInput.addEventListener("input", scheduleSave);
-saveBtn.addEventListener("click", saveCurrent);
+memoInput.addEventListener("input", function () {
+  document.getElementById("memo-preview").textContent = memoInput.value;
+  scheduleSave();
+});
+saveBtn.addEventListener("click", function () {
+  saveCurrent();
+  document.getElementById("memo-editor").classList.remove("open");
+});
 document.getElementById("prev-day").addEventListener("click", function () { moveDay(-1); });
 document.getElementById("next-day").addEventListener("click", function () { moveDay(1); });
 document.getElementById("date-picker").addEventListener("change", function (e) {
