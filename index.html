@@ -39,7 +39,7 @@
   }
   .date-nav button:active { background: var(--bg-sub); }
   .date-nav .date-label {
-    flex: 1; text-align: center; font-size: 30px; font-weight: 400; letter-spacing: .04em; padding: 12px 0;
+    flex: 1; text-align: center; font-size: clamp(22px, 7.5vw, 30px); font-weight: 400; letter-spacing: .02em; padding: 12px 0; white-space: nowrap;
     display: flex; align-items: center; justify-content: center; gap: 8px;
     border-left: 1px solid var(--line-light); border-right: 1px solid var(--line-light);
     position: relative;
@@ -49,13 +49,14 @@
     position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer;
   }
   label.field-label { display: block; font-size: 13px; font-weight: 600; color: var(--sub); margin: 14px 0 6px; }
+  .weight-row:focus-within, .memo-row.editing, #memo-editor.open { background: #fff; }
   .weight-row { display: flex; align-items: center; gap: 8px; background: var(--surface); border-bottom: 1px solid var(--line); padding: 18px 16px; cursor: pointer; min-height: 92px; }
   .row-label { flex: none; width: 76px; font-size: 19px; font-weight: 700; }
   .memo-row { display: flex; align-items: center; gap: 8px; background: var(--surface); border-bottom: 1px solid var(--line); padding: 18px 16px; min-height: 92px; cursor: pointer; }
   #memo-preview { flex: 1; min-width: 0; font-size: 17px; line-height: 1.5; white-space: pre-wrap; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
   #memo-editor { display: none; background: var(--surface); border-bottom: 1px solid var(--line); padding: 14px 16px 18px; }
   #memo-editor.open { display: block; }
-  #memo-editor textarea { width: 100%; border: 1px solid var(--line); background: #f7f7f4; }
+  #memo-editor textarea { width: 100%; border: 1px solid var(--line); background: #fff; min-height: min(26vh, 220px); }
   .photo-add-row { display: flex; justify-content: center; padding: 22px 0 6px; }
   #photo-btn { border-radius: 50%; width: 56px; height: 56px; font-size: 26px; background: var(--bg-sub); border: 1px solid var(--line-light); color: var(--sub); }
   .memo-row .row-label { padding-top: 12px; }
@@ -64,7 +65,7 @@
   #input-track { display: flex; width: 300%; transform: translateX(-33.3333%); will-change: transform; }
   #input-track > * { flex: none; width: 33.3333%; }
   .swipe-side { color: var(--sub); }
-  .swipe-side .side-date { font-size: 30px; text-align: center; padding: 12px 0; border-bottom: 1px solid var(--line); background: var(--bg); }
+  .swipe-side .side-date { font-size: clamp(22px, 7.5vw, 30px); white-space: nowrap; text-align: center; padding: 12px 0; border-bottom: 1px solid var(--line); background: var(--bg); }
   .swipe-side .side-weight { font-size: 36px; text-align: center; padding: 26px 16px 26px 92px; background: var(--surface); border-bottom: 1px solid var(--line); min-height: 92px; }
   .swipe-side .side-memo { white-space: pre-wrap; font-size: 17px; line-height: 1.5; padding: 18px 16px 18px 100px; background: var(--surface); border-bottom: 1px solid var(--line); min-height: 92px; }
   #weight-input {
@@ -75,7 +76,7 @@
   }
   .weight-unit { font-size: 18px; font-weight: 600; }
   .diff-line { font-size: 13px; color: var(--sub); padding: 6px 16px 0; min-height: 18px; }
-  .save-row { display: flex; flex-direction: column; align-items: center; gap: 4px; margin: 0 0 14px; }
+  .save-row { display: flex; flex-direction: column; align-items: center; gap: 4px; margin: 0 0 14px; position: sticky; top: 0; background: #fff; padding: 8px 0; z-index: 5; }
   #save-btn { font-size: 22px; padding: 15px 33px; }
   .save-status { font-size: 13px; color: var(--sub); }
   button.btn {
@@ -86,7 +87,7 @@
   button.btn.sub { background: var(--bg); color: var(--ink); }
   button.btn.danger { background: var(--bg); color: #b00020; border-color: #b00020; }
   #memo-input {
-    width: 100%; min-height: min(42vh, 420px); font-size: 16px; line-height: 1.6;
+    width: 100%; min-height: min(26vh, 220px); font-size: 16px; line-height: 1.6;
     border: none; border-radius: 0; padding: 10px; outline: none;
     font-family: inherit; resize: vertical; background: var(--surface); color: var(--ink);
   }
@@ -334,6 +335,7 @@ function renderInput() {
   memoInput.value = rec ? (rec.memo || "") : "";
   document.getElementById("memo-preview").textContent = rec ? (rec.memo || "") : "";
   document.getElementById("memo-editor").classList.remove("open");
+  document.getElementById("memo-row").classList.remove("editing");
   saveStatus.textContent = "";
   saveBtn.textContent = "保存";
   dirty = false;
@@ -400,7 +402,11 @@ function saveCurrent() {
 document.querySelector(".weight-row").addEventListener("click", function () { weightInput.focus(); });
 document.getElementById("memo-row").addEventListener("click", function () {
   document.getElementById("memo-editor").classList.add("open");
+  this.classList.add("editing");
   memoInput.focus();
+  setTimeout(function () {
+    document.getElementById("memo-editor").scrollIntoView({ block: "start" });
+  }, 80);
 });
 weightInput.addEventListener("input", function () {
   var v = weightInput.value;
@@ -415,6 +421,8 @@ memoInput.addEventListener("input", function () {
 saveBtn.addEventListener("click", function () {
   saveCurrent();
   document.getElementById("memo-editor").classList.remove("open");
+  document.getElementById("memo-row").classList.remove("editing");
+  if (document.activeElement) document.activeElement.blur();
 });
 document.getElementById("prev-day").addEventListener("click", function () { moveDay(-1); });
 document.getElementById("next-day").addEventListener("click", function () { moveDay(1); });
@@ -432,10 +440,12 @@ function moveDay(delta) {
 /* 左右スワイプで前日・翌日へ（ドラッグ中も画面が追従する） */
 (function () {
   var track = document.getElementById("input-track");
-  var wrap = document.getElementById("swipe-wrap");
+  var wrap = document.body;
   var startX = null, startY = null, dx = 0, dragging = false;
   function setX(px) { track.style.transform = "translateX(calc(-33.3333% + " + px + "px))"; }
   wrap.addEventListener("touchstart", function (e) {
+    if (!document.getElementById("view-input").classList.contains("active") ||
+        e.target.closest("#tab-bar, #photo-viewer")) { startX = null; return; }
     startX = e.changedTouches[0].clientX;
     startY = e.changedTouches[0].clientY;
     dx = 0; dragging = false;
