@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#e6e6e3">
+<meta name="theme-color" content="#f4f4f2">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="体重日記">
@@ -12,129 +12,129 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   :root {
-    --ink: #262626; --sub: #6f6f6c; --line: #b8b8b4; --line-light: #cfcfcb;
-    --bg: #e9e9e6; --bg-sub: #dededb; --surface: #f1f1ee;
+    --ink:#1c1c1e; --sub:#8a8a8e; --line:#e3e3e0; --bg:#f4f4f2; --card:#ffffff; --card-sub:#ececea;
   }
-  html, body { height: 100%; }
+  html, body { height:100%; }
   body {
-    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
-    color: var(--ink); background: var(--bg); font-size: 16px;
-    display: flex; flex-direction: column;
-    max-width: 640px; margin: 0 auto;
+    font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;
+    color:var(--ink); background:var(--bg); font-size:16px;
+    display:flex; flex-direction:column; max-width:640px; margin:0 auto;
   }
-  header {
-    border-bottom: 2px solid var(--ink); padding: 10px 14px;
-    display: flex; align-items: baseline; justify-content: space-between;
+  header { padding:14px 20px 4px; display:flex; align-items:baseline; justify-content:space-between; }
+  header h1 { font-size:17px; font-weight:700; letter-spacing:.08em; }
+  main { flex:1; overflow-y:auto; padding:12px 16px 28px; }
+  .view { display:none; }
+  .view.active { display:block; }
+  /* date */
+  .date-nav { display:flex; align-items:center; justify-content:space-between; padding:6px 2px 14px; }
+  .date-nav > button {
+    width:44px; height:44px; border-radius:50%; border:1px solid var(--line); background:var(--card);
+    font-size:20px; color:var(--ink); cursor:pointer; line-height:1;
   }
-  header h1 { font-size: 18px; font-weight: 700; letter-spacing: .05em; }
-  main { flex: 1; overflow-y: auto; padding: 14px; padding-bottom: 24px; }
-  #view-input { margin: -14px -14px 0; }
-  .view { display: none; }
-  .view.active { display: block; }
-  .date-nav { display: flex; align-items: stretch; border-bottom: 1px solid var(--line); background: var(--bg); }
-  .date-nav button {
-    background: var(--bg); border: none; font-size: 18px; padding: 10px 16px; cursor: pointer; color: var(--ink);
-  }
-  .date-nav button:active { background: var(--bg-sub); }
-  .date-nav .date-label {
-    flex: 1; text-align: center; font-size: clamp(20px, 6.5vw, 26px); font-weight: 400; letter-spacing: .02em; padding: 12px 0; white-space: nowrap;
-    display: flex; align-items: center; justify-content: center; gap: 8px;
-    border-left: 1px solid var(--line-light); border-right: 1px solid var(--line-light);
-    position: relative;
-  }
-  .date-nav .today-tag { white-space: nowrap; font-size: 11px; border: 1px solid var(--ink); padding: 1px 5px; font-weight: 600; }
-  .date-nav input[type="date"] {
-    position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer;
-  }
-  label.field-label { display: block; font-size: 13px; font-weight: 600; color: var(--sub); margin: 14px 0 6px; }
-  .weight-row:focus-within, .memo-row.editing, #memo-editor.open { background: #fff; }
-  .weight-row { display: flex; align-items: center; gap: 8px; background: var(--bg-sub); border-bottom: 1px solid var(--line); padding: 18px 16px; cursor: pointer; min-height: 92px; }
-  .row-label { flex: none; width: 76px; font-size: 19px; font-weight: 700; }
-  .memo-row { display: flex; align-items: center; gap: 8px; background: var(--bg-sub); border-bottom: 1px solid var(--line); padding: 18px 16px; min-height: 92px; cursor: pointer; }
-  #memo-preview { flex: 1; width: 100%; min-width: 0; font-size: 17px; line-height: 1.5; white-space: pre-wrap; }
-  #memo-editor { display: none; background: var(--surface); border-bottom: 1px solid var(--line); padding: 14px 16px 18px; }
-  #memo-editor.open { display: block; }
-  #memo-input { width: 100%; border: 1px solid var(--line); background: #fff; min-height: min(26vh, 220px); padding: 12px; font-size: 17px; line-height: 1.6; white-space: pre-wrap; outline: none; }
-  .photo-add-row { display: flex; justify-content: center; padding: 22px 0 6px; }
-  #photo-btn { border-radius: 50%; width: 56px; height: 56px; font-size: 26px; background: var(--bg-sub); border: 1px solid var(--line-light); color: var(--sub); }
-  .memo-row .row-label { padding-top: 12px; }
-  .memo-row textarea { flex: 1; min-width: 0; }
-  #swipe-wrap { overflow: hidden; }
-  #input-track { display: flex; width: 300%; transform: translateX(-33.3333%); will-change: transform; }
-  #input-track > * { flex: none; width: 33.3333%; }
-  .swipe-side { color: var(--sub); }
-  .swipe-side .side-date { font-size: clamp(20px, 6.5vw, 26px); white-space: nowrap; text-align: center; padding: 12px 0; border-bottom: 1px solid var(--line); background: var(--bg); }
-  .swipe-side .side-weight { font-size: 36px; text-align: center; padding: 26px 16px 26px 92px; background: var(--bg-sub); border-bottom: 1px solid var(--line); min-height: 92px; }
-  .swipe-side .side-memo { white-space: pre-wrap; font-size: 17px; line-height: 1.5; padding: 18px 16px 18px 100px; background: var(--bg-sub); border-bottom: 1px solid var(--line); min-height: 92px; }
+  .date-nav > button:active { background:var(--card-sub); }
+  .date-label { position:relative; text-align:center; font-size:22px; font-weight:700; letter-spacing:.02em; padding:8px 12px; }
+  .date-label .date-small { font-size:.62em; font-weight:600; color:var(--sub); }
+  .today-tag { display:inline-block; vertical-align:middle; font-size:11px; font-weight:700; background:var(--ink); color:#fff; border-radius:99px; padding:2px 9px; margin-left:8px; }
+  .date-label input[type="date"] { position:absolute; inset:0; opacity:0; width:100%; height:100%; cursor:pointer; }
+  /* cards */
+  .card { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:18px; margin-bottom:14px; }
+  .card-label { font-size:12px; font-weight:700; letter-spacing:.12em; color:var(--sub); margin-bottom:8px; }
+  .weight-row { display:flex; align-items:baseline; justify-content:center; gap:6px; cursor:pointer; }
   #weight-input {
-    flex: 1; font-size: 36px; font-weight: 400; text-align: center; background: transparent;
-    border: none; border-radius: 0; padding: 4px 8px; outline: none;
-    font-variant-numeric: tabular-nums; background: var(--surface); color: var(--ink);
-    min-width: 0;
+    width:190px; font-size:56px; font-weight:700; text-align:center; background:transparent; border:none;
+    outline:none; color:var(--ink); font-variant-numeric:tabular-nums; padding:0; border-radius:12px;
   }
-  .weight-unit { font-size: 18px; font-weight: 600; }
-  .diff-line { font-size: 13px; color: var(--sub); padding: 6px 16px 0; min-height: 18px; }
-  .save-row { display: flex; flex-direction: column; align-items: center; gap: 4px; margin: 0 0 14px; position: sticky; top: 0; background: #fff; padding: 8px 0; z-index: 5; }
-  #save-btn { flex: none; margin: 0 auto; font-size: 19px; padding: 13px 44px; background: #d9d9d6; color: var(--ink); border-color: var(--line); }
-  .save-status { font-size: 13px; color: var(--sub); }
-  button.btn {
-    background: var(--ink); color: #fff; border: 1px solid var(--ink);
-    font-size: 15px; font-weight: 600; padding: 10px 22px; cursor: pointer; border-radius: 0;
+  #weight-input:focus { background:var(--bg); }
+  .weight-unit { font-size:18px; font-weight:600; color:var(--sub); }
+  .diff-line { text-align:center; font-size:13px; color:var(--sub); min-height:18px; margin-top:6px; }
+  .save-status { text-align:center; font-size:12px; color:var(--sub); min-height:16px; margin-top:2px; }
+  /* memo */
+  .memo-card { cursor:pointer; }
+  .memo-card:active { background:var(--bg); }
+  #memo-preview { font-size:16px; line-height:1.65; white-space:pre-wrap; word-break:break-word; min-height:52px; }
+  #memo-preview.empty { color:var(--sub); }
+  .memo-hint { font-size:12px; color:var(--sub); margin-top:10px; }
+  /* memo full-screen editor */
+  #memo-editor {
+    display:none; position:fixed; inset:0; z-index:50; background:var(--card);
+    flex-direction:column; max-width:640px; margin:0 auto;
   }
-  button.btn:active { opacity: .75; }
-  button.btn.sub { background: var(--bg); color: var(--ink); }
-  button.btn.danger { background: var(--bg); color: #b00020; border-color: #b00020; }
-  .period-tabs { display: flex; border: 1px solid var(--line); margin-bottom: 12px; }
-  .period-tabs button {
-    flex: 1; background: var(--bg); border: none; border-right: 1px solid var(--line-light);
-    padding: 9px 0; font-size: 14px; cursor: pointer; color: var(--ink);
+  #memo-editor.open { display:flex; }
+  .editor-bar {
+    display:flex; align-items:center; justify-content:space-between;
+    padding:calc(10px + env(safe-area-inset-top)) 16px 10px; border-bottom:1px solid var(--line);
   }
-  .period-tabs button:last-child { border-right: none; }
-  .period-tabs button.active { background: var(--ink); color: #fff; font-weight: 700; }
-  #graph-range { font-size: 13px; color: var(--sub); margin-bottom: 6px; font-variant-numeric: tabular-nums; }
-  #graph-canvas { width: 100%; height: min(62vh, 520px); touch-action: manipulation; border: 1px solid var(--line); display: block; background: var(--surface); }
-  .empty-msg { color: var(--sub); font-size: 14px; padding: 24px 0; text-align: center; }
-  #search-input {
-    width: 100%; font-size: 16px; border: 1px solid var(--line); border-radius: 0;
-    padding: 10px; margin-bottom: 10px; background: var(--bg); color: var(--ink);
+  .editor-bar .editor-date { font-size:15px; font-weight:700; }
+  .editor-bar .editor-date .date-small { font-size:.75em; color:var(--sub); }
+  #memo-done-btn {
+    background:var(--ink); color:#fff; border:none; border-radius:99px;
+    font-size:15px; font-weight:700; padding:9px 26px; cursor:pointer;
   }
-  .search-count { font-size: 13px; color: var(--sub); margin-bottom: 8px; }
-  .record-list { border-top: 1px solid var(--line); }
-  .record-item {
-    display: flex; gap: 12px; padding: 11px 4px; border-bottom: 1px solid var(--line-light);
-    cursor: pointer; align-items: baseline;
+  #memo-input {
+    flex:1; width:100%; border:none; outline:none; resize:none; background:var(--card); color:var(--ink);
+    font-size:17px; line-height:1.7; padding:18px 20px calc(18px + env(safe-area-inset-bottom));
+    font-family:inherit;
   }
-  .record-item:active { background: var(--bg-sub); }
-  .record-date { font-size: 14px; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
-  .record-weight { font-size: 16px; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
-  .record-memo { font-size: 14px; color: var(--sub); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
-  mark { background: #ffe58a; color: inherit; padding: 0 1px; }
-  #records-more-btn { display: block; width: 100%; margin-top: 12px; }
-  .data-section { border: 1px solid var(--line); padding: 14px; margin-bottom: 14px; }
-  .data-section h2 { font-size: 15px; font-weight: 700; margin-bottom: 6px; }
-  .data-section p { font-size: 13px; color: var(--sub); line-height: 1.6; margin-bottom: 10px; }
-  .data-section .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
-  #photo-btn { flex: none; background: none; border: 1px solid var(--line); width: 44px; height: 44px; font-size: 20px; cursor: pointer; color: var(--ink); }
-  #photo-list { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 16px 0; }
-  .photo-thumb { position: relative; width: 31%; }
-  .photo-thumb img { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; border: 1px solid var(--line); }
-  .photo-del { position: absolute; top: 2px; right: 2px; width: 26px; height: 26px; border: none; background: rgba(0,0,0,.55); color: #fff; font-size: 15px; cursor: pointer; }
-  #photo-viewer { display: none; position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,.88); align-items: center; justify-content: center; }
-  #photo-viewer.open { display: flex; }
-  #photo-viewer img { max-width: 100%; max-height: 100%; }
-  .date-small { font-size: .68em; }
-  nav.tab-bar {
-    display: flex; border-top: 2px solid var(--ink); background: var(--bg);
-    padding-bottom: env(safe-area-inset-bottom);
+  /* photo */
+  #photo-btn {
+    width:100%; display:flex; align-items:center; justify-content:center; gap:10px;
+    border:1.5px dashed #c9c9c5; border-radius:18px; background:transparent; color:var(--ink);
+    font-size:16px; font-weight:600; padding:20px 0; cursor:pointer;
   }
-  nav.tab-bar button {
-    flex: 1; background: none; border: none; border-right: 1px solid var(--line-light);
-    padding: 13px 0; font-size: 15px; cursor: pointer; color: var(--sub);
-  }
-  nav.tab-bar button:last-child { border-right: none; }
-  nav.tab-bar button.active { color: var(--ink); font-weight: 700; box-shadow: inset 0 3px 0 var(--ink); }
+  #photo-btn:active { background:var(--card-sub); }
+  #photo-btn .photo-icon { font-size:20px; }
+  #photo-list { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+  #photo-list:empty { margin-top:0; }
+  .photo-thumb { position:relative; width:calc(33.333% - 6px); }
+  .photo-thumb img { width:100%; aspect-ratio:1; object-fit:cover; display:block; border-radius:12px; border:1px solid var(--line); }
+  .photo-del { position:absolute; top:6px; right:6px; width:26px; height:26px; border:none; border-radius:50%; background:rgba(0,0,0,.55); color:#fff; font-size:15px; cursor:pointer; }
+  #photo-viewer { display:none; position:fixed; inset:0; z-index:60; background:rgba(0,0,0,.9); align-items:center; justify-content:center; }
+  #photo-viewer.open { display:flex; }
+  #photo-viewer img { max-width:100%; max-height:100%; }
+  /* swipe sides */
+  #swipe-wrap { overflow:hidden; margin:0 -16px; padding:0 16px; }
+  #input-track { display:flex; width:300%; transform:translateX(-33.3333%); will-change:transform; }
+  #input-track > * { flex:none; width:33.3333%; }
+  .swipe-side { color:var(--sub); padding:0 2px; }
+  .swipe-side .side-date { text-align:center; font-size:22px; font-weight:700; padding:14px 0; }
+  .swipe-side .side-date .date-small { font-size:.62em; }
+  .swipe-side .side-card { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:18px; margin-bottom:14px; text-align:center; }
+  .swipe-side .side-weight { font-size:40px; font-weight:700; }
+  .swipe-side .side-memo { white-space:pre-wrap; font-size:16px; line-height:1.65; text-align:left; min-height:52px; }
+  /* graph */
+  .period-tabs { display:flex; background:var(--card-sub); border-radius:12px; padding:3px; margin-bottom:14px; }
+  .period-tabs button { flex:1; background:transparent; border:none; border-radius:9px; padding:9px 0; font-size:14px; cursor:pointer; color:var(--sub); font-weight:600; }
+  .period-tabs button.active { background:var(--card); color:var(--ink); font-weight:700; box-shadow:0 1px 4px rgba(0,0,0,.12); }
+  #graph-range { font-size:13px; color:var(--sub); margin-bottom:8px; font-variant-numeric:tabular-nums; }
+  #graph-canvas { width:100%; height:min(62vh,520px); touch-action:manipulation; border:1px solid var(--line); border-radius:18px; display:block; background:var(--card); }
+  .empty-msg { color:var(--sub); font-size:14px; padding:24px 0; text-align:center; }
+  /* records */
+  #search-input { width:100%; font-size:16px; border:1px solid var(--line); border-radius:12px; padding:12px 14px; margin-bottom:10px; background:var(--card); color:var(--ink); outline:none; }
+  .search-count { font-size:13px; color:var(--sub); margin-bottom:8px; }
+  .record-list { background:var(--card); border:1px solid var(--line); border-radius:18px; overflow:hidden; }
+  .record-item { display:flex; gap:12px; padding:13px 16px; border-bottom:1px solid var(--line); cursor:pointer; align-items:baseline; }
+  .record-item:last-child { border-bottom:none; }
+  .record-item:active { background:var(--bg); }
+  .record-date { font-size:14px; font-weight:600; white-space:nowrap; font-variant-numeric:tabular-nums; }
+  .record-weight { font-size:16px; font-weight:700; white-space:nowrap; font-variant-numeric:tabular-nums; }
+  .record-memo { font-size:14px; color:var(--sub); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; flex:1; }
+  mark { background:#ffe58a; color:inherit; padding:0 1px; }
+  /* buttons / data */
+  button.btn { background:var(--ink); color:#fff; border:1px solid var(--ink); border-radius:12px; font-size:15px; font-weight:600; padding:11px 22px; cursor:pointer; }
+  button.btn:active { opacity:.75; }
+  button.btn.sub { background:var(--card); color:var(--ink); border-color:var(--line); }
+  button.btn.danger { background:var(--card); color:#b00020; border-color:#e5b6bc; }
+  #records-more-btn { display:block; width:100%; margin-top:12px; }
+  .data-section { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:18px; margin-bottom:14px; }
+  .data-section h2 { font-size:15px; font-weight:700; margin-bottom:6px; }
+  .data-section p { font-size:13px; color:var(--sub); line-height:1.6; margin-bottom:12px; }
+  .data-section .btn-row { display:flex; gap:8px; flex-wrap:wrap; }
+  /* tab bar */
+  nav.tab-bar { display:flex; border-top:1px solid var(--line); background:rgba(255,255,255,.92); padding-bottom:env(safe-area-inset-bottom); }
+  nav.tab-bar button { flex:1; background:none; border:none; padding:14px 0 12px; font-size:14px; font-weight:600; cursor:pointer; color:var(--sub); }
+  nav.tab-bar button.active { color:var(--ink); font-weight:800; box-shadow:inset 0 3px 0 var(--ink); }
 </style>
 </head>
 <body>
@@ -150,33 +150,30 @@
     <div class="date-nav">
       <button type="button" id="prev-day" aria-label="前の日">‹</button>
       <div class="date-label">
-        <span id="date-text"></span>
-        <span class="today-tag" id="today-tag">今日</span>
+        <span id="date-text"></span><span class="today-tag" id="today-tag">今日</span>
         <input type="date" id="date-picker" aria-label="日付を選択">
       </div>
       <button type="button" id="next-day" aria-label="次の日">›</button>
     </div>
 
-    <div class="weight-row">
-      <label class="row-label" for="weight-input">体重</label>
-      <input id="weight-input" type="text" inputmode="decimal" autocomplete="off">
-      <span class="weight-unit">kg</span>
-    </div>
-    <div class="diff-line" id="diff-line"></div>
-
-    <div class="memo-row" id="memo-row">
-      <span class="row-label">メモ</span>
-      <div id="memo-preview"></div>
-      <button type="button" class="btn" id="save-btn" style="display:none">保存</button>
-    </div>
-    <div id="memo-editor">
-      <div id="memo-input" contenteditable="true" role="textbox" aria-multiline="true"></div>
+    <div class="card">
+      <div class="card-label">体重</div>
+      <div class="weight-row">
+        <input id="weight-input" type="text" inputmode="decimal" autocomplete="off" placeholder="—">
+        <span class="weight-unit">kg</span>
+      </div>
+      <div class="diff-line" id="diff-line"></div>
       <div class="save-status" id="save-status"></div>
     </div>
-    <div class="photo-add-row">
-      <button type="button" id="photo-btn" aria-label="写真を追加">＋</button>
-      <input type="file" id="photo-file" accept="image/*" multiple style="display:none">
+
+    <div class="card memo-card" id="memo-row">
+      <div class="card-label">メモ</div>
+      <div id="memo-preview"></div>
+      <div class="memo-hint">タップして入力</div>
     </div>
+
+    <button type="button" id="photo-btn"><span class="photo-icon">📷</span>写真を追加</button>
+    <input type="file" id="photo-file" accept="image/*" multiple style="display:none">
     <div id="photo-list"></div>
 
       </div>
@@ -231,6 +228,13 @@
     </div>
   </section>
 </main>
+<div id="memo-editor">
+  <div class="editor-bar">
+    <span class="editor-date" id="editor-date"></span>
+    <button type="button" id="memo-done-btn">完了</button>
+  </div>
+  <textarea id="memo-input" placeholder="今日のことを書く"></textarea>
+</div>
 <div id="photo-viewer"><img alt=""></div>
 
 <nav class="tab-bar" id="tab-bar">
@@ -319,10 +323,9 @@ var dirty = false;
 
 var weightInput = document.getElementById("weight-input");
 var memoInput = document.getElementById("memo-input");
-function getMemo() { return memoInput.innerText.replace(/\n$/, ""); }
-function setMemo(v) { memoInput.textContent = v || ""; }
+function getMemo() { return memoInput.value; }
+function setMemo(v) { memoInput.value = v || ""; }
 var saveStatus = document.getElementById("save-status");
-var saveBtn = document.getElementById("save-btn");
 
 function renderInput() {
   document.getElementById("date-text").innerHTML = formatDateLabel(currentDate);
@@ -332,12 +335,9 @@ function renderInput() {
   weightInput.value = rec && rec.weight != null ? formatWeight(rec.weight) : "";
   setMemo(rec ? (rec.memo || "") : "");
   document.getElementById("memo-preview").textContent = rec ? (rec.memo || "") : "";
-  document.getElementById("memo-editor").classList.remove("open");
-  document.getElementById("memo-row").classList.remove("editing");
-  document.getElementById("memo-preview").style.display = "";
-  saveBtn.style.display = "none";
+  closeMemoEditor(false);
   saveStatus.textContent = "";
-  saveBtn.textContent = "保存";
+  updateMemoPreview();
   dirty = false;
   renderDiff();
   renderSides();
@@ -348,8 +348,8 @@ function sideHtml(dateStr) {
   var w = rec && rec.weight != null ? formatWeight(rec.weight) + " kg" : "—";
   var memo = rec ? (rec.memo || "") : "";
   return '<div class="side-date">' + formatDateLabel(dateStr) + '</div>' +
-    '<div class="side-weight">' + w + '</div>' +
-    '<div class="side-memo">' + escapeHtml(memo) + '</div>';
+    '<div class="side-card"><div class="side-weight">' + w + '</div></div>' +
+    '<div class="side-card"><div class="side-memo">' + escapeHtml(memo) + '</div></div>';
 }
 function renderSides() {
   var prev = parseDateStr(currentDate); prev.setDate(prev.getDate() - 1);
@@ -374,8 +374,7 @@ function renderDiff() {
 }
 function scheduleSave() {
   dirty = true;
-  saveStatus.textContent = "自動保存します…";
-  saveBtn.textContent = "保存";
+  saveStatus.textContent = "保存中…";
   if (saveTimer) clearTimeout(saveTimer);
   saveTimer = setTimeout(saveCurrent, 1000);
 }
@@ -393,23 +392,52 @@ function saveCurrent() {
   upsertRecord(currentDate, w, memo);
   var now = new Date();
   var hh = now.getHours(), mm = now.getMinutes();
-  saveStatus.textContent = "保存しました " + hh + ":" + (mm < 10 ? "0" : "") + mm;
-  saveBtn.textContent = "保存済み";
+  saveStatus.textContent = "自動保存済み " + hh + ":" + (mm < 10 ? "0" : "") + mm;
   dirty = false;
   renderDiff();
 }
 
 document.querySelector(".weight-row").addEventListener("click", function () { weightInput.focus(); });
-document.getElementById("memo-row").addEventListener("click", function () {
-  document.getElementById("memo-editor").classList.add("open");
-  this.classList.add("editing");
-  document.getElementById("memo-preview").style.display = "none";
-  saveBtn.style.display = "";
+function updateMemoPreview() {
+  var v = getMemo();
+  var prev = document.getElementById("memo-preview");
+  prev.textContent = v || "タップして今日のことを書く";
+  prev.classList.toggle("empty", !v);
+}
+function fitEditorToViewport() {
+  var ed = document.getElementById("memo-editor");
+  if (!ed.classList.contains("open")) return;
+  if (window.visualViewport) {
+    ed.style.height = window.visualViewport.height + "px";
+    ed.style.top = window.visualViewport.offsetTop + "px";
+  }
+}
+if (window.visualViewport) {
+  window.visualViewport.addEventListener("resize", fitEditorToViewport);
+  window.visualViewport.addEventListener("scroll", fitEditorToViewport);
+}
+function openMemoEditor() {
+  document.getElementById("editor-date").innerHTML = formatDateLabel(currentDate) + " のメモ";
+  var ed = document.getElementById("memo-editor");
+  ed.classList.add("open");
+  fitEditorToViewport();
   memoInput.focus();
-  setTimeout(function () {
-    document.getElementById("memo-row").scrollIntoView({ block: "start" });
-  }, 80);
-});
+  var len = memoInput.value.length;
+  try { memoInput.setSelectionRange(len, len); } catch (e) {}
+  setTimeout(fitEditorToViewport, 60);
+  setTimeout(fitEditorToViewport, 350);
+}
+function closeMemoEditor(save) {
+  var ed = document.getElementById("memo-editor");
+  if (!ed.classList.contains("open")) return;
+  ed.classList.remove("open");
+  ed.style.height = ""; ed.style.top = "";
+  if (document.activeElement) document.activeElement.blur();
+  updateMemoPreview();
+  if (save && dirty) saveCurrent();
+}
+document.getElementById("memo-row").addEventListener("click", openMemoEditor);
+document.getElementById("memo-done-btn").addEventListener("click", function () { closeMemoEditor(true); });
 weightInput.addEventListener("input", function () {
   var v = weightInput.value;
   if (/^\d{3}$/.test(v)) weightInput.value = v.slice(0, 2) + "." + v.slice(2);
@@ -417,17 +445,8 @@ weightInput.addEventListener("input", function () {
   scheduleSave();
 });
 memoInput.addEventListener("input", function () {
-  document.getElementById("memo-preview").textContent = getMemo();
+  updateMemoPreview();
   scheduleSave();
-});
-saveBtn.addEventListener("click", function (e) {
-  e.stopPropagation();
-  saveCurrent();
-  document.getElementById("memo-editor").classList.remove("open");
-  document.getElementById("memo-row").classList.remove("editing");
-  document.getElementById("memo-preview").style.display = "";
-  saveBtn.style.display = "none";
-  if (document.activeElement) document.activeElement.blur();
 });
 document.getElementById("prev-day").addEventListener("click", function () { moveDay(-1); });
 document.getElementById("next-day").addEventListener("click", function () { moveDay(1); });
@@ -450,7 +469,7 @@ function moveDay(delta) {
   function setX(px) { track.style.transform = "translateX(calc(-33.3333% + " + px + "px))"; }
   wrap.addEventListener("touchstart", function (e) {
     if (!document.getElementById("view-input").classList.contains("active") ||
-        e.target.closest("#tab-bar, #photo-viewer")) { startX = null; return; }
+        e.target.closest("#tab-bar, #photo-viewer, #memo-editor")) { startX = null; return; }
     startX = e.changedTouches[0].clientX;
     startY = e.changedTouches[0].clientY;
     dx = 0; dragging = false;
